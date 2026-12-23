@@ -1,0 +1,16 @@
+# Environnement Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets : une clé d'API ne doit jamais arriver sur GitHub
+.env
+
+# Données : jamais publiées, sauf la notice
+data/*
+!data/README.md
+
+# Sorties d'entraînement
+mlruns/
+mlflow.db

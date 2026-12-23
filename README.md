@@ -1,3 +1,53 @@
 # Copilote de maintenance prédictive
 
-Prédit les pannes de machines à 24 h, explique les causes et cite la procédure à suivre. XGBoost, agent RAG, FastAPI, Docker. Données simulées.
+Repère les machines qui risquent de tomber en panne dans les 24 heures, explique pourquoi et indique la procédure à suivre. L'utilisateur visé est un responsable de maintenance qui décide, chaque matin, quelles machines contrôler en premier.
+
+> **Données simulées.** Le projet utilise le jeu « Microsoft Azure Predictive Maintenance » (100 machines, année 2015), qui est simulé. Les fiches de procédure sont fictives.
+
+## État du projet
+
+Version 1 en construction. Le dépôt et l'environnement Python sont prêts ; l'application n'existe pas encore.
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1 | Préparer le dépôt | Fait |
+| 2 | Charger et explorer les données (DuckDB) | À faire |
+| 3 | Construire les variables et la cible (SQL) | À faire |
+| 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | À faire |
+| 5 | Expliquer les alertes (SHAP) | À faire |
+| 6 | Créer l'agent RAG (LangGraph, FAISS) | À faire |
+| 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
+| 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
+
+## Installation (Windows, PowerShell)
+
+Prérequis : Git et Python 3.13 (`winget install --id Python.Python.3.13 -e`).
+
+Récupérer le projet :
+
+```powershell
+git clone https://github.com/akbrejnev200-rgb/copilote-maintenance.git
+cd copilote-maintenance
+```
+
+L'installer, en une seule commande :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Cette commande crée l'environnement `.venv`, installe les bibliothèques de `requirements.txt` et lance les tests. Elle se termine par `Installation reussie.`
+
+## Organisation
+
+| Dossier | Contenu |
+|---|---|
+| `data/` | Fichiers bruts, non publiés sur GitHub |
+| `docs/` | Journal des décisions et fiches de procédure fictives |
+| `notebooks/` | Exploration uniquement |
+| `sql/` | Variables et cible |
+| `src/` | Préparation des données, modèles, agent et API |
+| `app/` | Interface Streamlit |
+| `tests/` | Tests |
+
+Les choix techniques sont expliqués dans [docs/decisions.md](docs/decisions.md).
