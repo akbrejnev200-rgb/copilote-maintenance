@@ -31,4 +31,4 @@ La ligne « Avec mes mots » est à compléter avant de fusionner la pull reques
 - **Choix :** `.gitignore` exclut les fichiers de `data/`, sauf sa notice, et le fichier `.env`.
 - **Raison :** le dépôt est public. Les données se téléchargent à la source, et une clé d'API publiée pourrait être utilisée par n'importe qui.
 - **Avec mes mots, les données :** elles sont déjà disponibles en ligne. Les mettre dans le dépôt ne ferait que l'alourdir pour rien, alors qu'avec un simple lien on retrouve très vite le jeu de données.
-- **Avec mes mots, la clé :** _à compléter_
+- **Avec mes mots, la clé :** la clé d'API sera utilisée au niveau du RAG. Si je la laisse en public, quelqu'un pourrait se servir du modèle d'IA à ma place, lancer plein de requêtes avec autant de tokens qu'il veut, et c'est moi qui paierais les coûts.
