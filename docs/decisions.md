@@ -10,14 +10,14 @@ La ligne « Avec mes mots » est à compléter avant de fusionner la pull reques
 - **Choix :** `setup.ps1` crée un environnement isolé, installe les bibliothèques et lance les tests.
 - **Raison :** le projet a ses propres versions, sans conflit avec les autres projets du PC. Une seule commande suffit, et le test final prouve que l'installation fonctionne.
 - **Écarté :** Conda et uv, qui demandent un outil de plus alors que Python fournit déjà `venv` et `pip`.
-- **Avec mes mots :** _à compléter_
+- **Avec mes mots :** j'ai créé un environnement spécifique pour ce projet, pour pouvoir l'exécuter en toute sérénité.
 
 ### 2. Python 3.13 et des versions figées
 
 - **Choix :** une seule version de Python, et des numéros exacts dans `requirements.txt`.
 - **Raison :** le projet doit se comporter de la même façon sur mon PC et, plus tard, dans Docker. Les bibliothèques prévues pour la version 1 (dont PyTorch, FAISS et SHAP) existent toutes pour Python 3.13 sous Windows et Linux.
 - **Limite :** seules les bibliothèques installées directement sont figées, pas celles dont elles dépendent.
-- **Avec mes mots :** _à compléter_
+- **Avec mes mots :** j'ai précisé l'environnement sur lequel j'ai travaillé, donc Python 3.13, pour que le projet puisse fonctionner chez une personne qui le reprendrait.
 
 ### 3. Des bibliothèques ajoutées étape par étape
 

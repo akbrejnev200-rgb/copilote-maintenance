@@ -38,6 +38,19 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 Cette commande crée l'environnement `.venv`, installe les bibliothèques de `requirements.txt` et lance les tests. Elle se termine par `Installation reussie.`
 
+### Environnement testé
+
+L'installation a été vérifiée avec les versions suivantes :
+
+| Outil | Version |
+|---|---|
+| Windows | 11 Famille, 64 bits |
+| PowerShell | 5.1 |
+| Python | 3.13.17 |
+| Git | 2.53.0 |
+
+Les versions exactes des bibliothèques sont dans [requirements.txt](requirements.txt). `setup.ps1` demande Python 3.13 et s'arrête avec un message s'il est introuvable. L'installation n'a pas été testée sous macOS ni Linux.
+
 ## Organisation
 
 | Dossier | Contenu |
