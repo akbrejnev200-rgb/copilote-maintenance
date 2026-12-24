@@ -24,7 +24,7 @@ La ligne « Avec mes mots » est à compléter avant de fusionner la pull reques
 - **Choix :** `requirements.txt` contient seulement ce qui sert à l'étape 2.
 - **Raison :** l'installation reste rapide, et chaque pull request montre pourquoi une bibliothèque arrive.
 - **Écarté :** tout installer dès maintenant, dont PyTorch, qui est lourd et inutile avant l'étape 4.
-- **Avec mes mots :** _à compléter_
+- **Avec mes mots :** le projet est séquencé en plusieurs phases, et chaque phase a besoin d'outils spécifiques pour pouvoir tourner. Ça ne sert à rien d'installer tous les outils depuis le début : à chaque phase correspond son outil, qu'on installe à ce moment-là.
 
 ### 4. Des données et des clés hors de GitHub
 
