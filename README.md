@@ -2,7 +2,7 @@
 
 Repère les machines qui risquent de tomber en panne dans les 24 heures, explique pourquoi et indique la procédure à suivre. L'utilisateur visé est un responsable de maintenance qui décide, chaque matin, quelles machines contrôler en premier.
 
-> **Données simulées.** Le projet utilise le jeu « Microsoft Azure Predictive Maintenance » (100 machines, année 2015), qui est simulé. Les fiches de procédure sont fictives.
+> **Données simulées.** Le projet utilise le jeu [Microsoft Azure Predictive Maintenance](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) (100 machines, année 2015), qui est simulé. Les fiches de procédure sont fictives.
 
 ## État du projet
 
