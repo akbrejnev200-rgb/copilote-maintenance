@@ -47,3 +47,10 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** juger le modèle sur le rappel d'abord, puis la précision et l'AUC-PR, jamais sur l'exactitude seule.
 - **Pourquoi :** je cherche à prédire les pannes, et rater une panne coûte plus cher qu'un contrôle inutile (hypothèse à chiffrer à l'étape 4). Seuls 1,96 % des relevés sont suivis d'une panne : un modèle qui n'en prédit jamais aurait environ 98 % d'exactitude, sans rien détecter.
 - **Écarté :** l'exactitude, une moyenne dominée par les cas sans panne.
+
+## Étape 3 : construire les variables et la cible
+
+### 8. Deux types de cible dans la même table
+
+- **Choix :** une cible pour la machine (une panne dans les 24 heures) et une cible par pièce, de comp1 à comp4. Un modèle général et un modèle par pièce seront comparés à l'étape 4.
+- **Pourquoi :** le responsable doit savoir quelle pièce contrôler. On garde ainsi la vision générale et la vision fine.
