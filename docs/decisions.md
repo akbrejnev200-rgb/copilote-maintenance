@@ -64,7 +64,8 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 ### 10. Les indices viennent du passé, la cible vient du futur
 
 - **Choix :** deux fichiers SQL séparés. `02_variables.sql` s'arrête à l'heure de la prédiction ; `03_cible.sql` est le seul à regarder les 24 heures suivantes. Pour l'âge d'une pièce, seuls les remplacements déjà faits comptent.
-- **Pourquoi :** 743 des 761 composants en panne sont remplacés à l'heure même de la panne. Utiliser ce remplacement avant qu'il ait lieu donnerait la réponse au modèle.
+- **Pourquoi :** 743 des 761 composants en panne sont remplacés à l'heure même de la panne. Utiliser ce remplacement avant qu'il ait lieu donnerait la réponse au modèle. Un test le vérifie : pièce remplacée le 4 puis le 10 mars, prédiction le 9 mars, âge attendu 5 jours.
+- **Limite :** le test porte sur l'âge des pièces, pas sur les moyennes ni sur les erreurs.
 
 ### 11. Les bords de l'année écartés
 
