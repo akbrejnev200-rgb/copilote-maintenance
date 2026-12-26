@@ -27,3 +27,23 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** `.gitignore` exclut les fichiers de `data/`, sauf sa notice, et le fichier `.env`.
 - **Pourquoi, pour les données :** elles sont déjà disponibles en ligne. Les mettre dans le dépôt l'alourdirait pour rien, alors qu'un simple [lien](../data/README.md) permet de les retrouver très vite.
 - **Pourquoi, pour la clé d'API :** elle sera utilisée par l'agent RAG. Si elle était publique, quelqu'un pourrait se servir du modèle d'IA à ma place et lancer autant de requêtes qu'il veut, et c'est moi qui paierais les coûts.
+
+## Étape 2 : explorer les données
+
+### 5. DuckDB et SQL pour préparer les données
+
+- **Choix :** DuckDB et SQL pour préparer les données.
+- **Pourquoi :** les données arrivent en 5 fichiers liés entre eux par la machine et la date. Je les range dans des tables que je croise en SQL, un langage fait pour ça. Je peux aussi séparer les données brutes, nettoyées et prêtes pour le modèle, donc retracer chaque étape. Si le volume augmente, DuckDB tiendra plus longtemps que pandas.
+- **Écarté :** pandas seul. Il pouvait traiter ces 876 100 lignes, mais les croisements entre tables sont plus lisibles en SQL.
+
+### 6. Des types de colonnes écrits à la main
+
+- **Choix :** types de colonnes écrits à la main à l'import.
+- **Pourquoi :** je garde le contrôle sur le nettoyage au lieu de laisser l'outil interpréter les données. Chaque colonne a un type et un format attendus. Si une date est illisible, l'import s'arrête et je corrige le problème tout de suite.
+- **Écarté :** la détection automatique, plus rapide à écrire, mais qui peut se tromper sans le signaler.
+
+### 7. Le rappel d'abord pour juger le modèle
+
+- **Choix :** juger le modèle sur le rappel d'abord, puis la précision et l'AUC-PR, jamais sur l'exactitude seule.
+- **Pourquoi :** je cherche à prédire les pannes, et rater une panne coûte plus cher qu'un contrôle inutile (hypothèse à chiffrer à l'étape 4). Seuls 1,96 % des relevés sont suivis d'une panne : un modèle qui n'en prédit jamais aurait environ 98 % d'exactitude, sans rien détecter.
+- **Écarté :** l'exactitude, une moyenne dominée par les cas sans panne.

@@ -6,12 +6,12 @@ Repère les machines qui risquent de tomber en panne dans les 24 heures, expliqu
 
 ## État du projet
 
-Version 1 en construction. Le dépôt et l'environnement Python sont prêts ; l'application n'existe pas encore.
+Version 1 en construction. Les données sont importées et contrôlées ; l'application n'existe pas encore.
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Préparer le dépôt | Fait |
-| 2 | Charger et explorer les données (DuckDB) | À faire |
+| 2 | Charger et explorer les données (DuckDB) | Fait |
 | 3 | Construire les variables et la cible (SQL) | À faire |
 | 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | À faire |
 | 5 | Expliquer les alertes (SHAP) | À faire |
@@ -37,6 +37,16 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
 Cette commande crée l'environnement `.venv`, installe les bibliothèques de `requirements.txt` et lance les tests. Elle se termine par `Installation reussie.`
+
+### Données
+
+Placer les 5 fichiers dans `data/` (voir [data/README.md](data/README.md)), puis créer la base DuckDB :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.features.importer
+```
+
+Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 
 ### Environnement testé
 
