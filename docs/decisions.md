@@ -54,3 +54,9 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 
 - **Choix :** une cible pour la machine (une panne dans les 24 heures) et une cible par pièce, de comp1 à comp4. Un modèle général et un modèle par pièce seront comparés à l'étape 4.
 - **Pourquoi :** le responsable doit savoir quelle pièce contrôler. On garde ainsi la vision générale et la vision fine.
+
+### 9. Une ligne toutes les 3 heures
+
+- **Choix :** une ligne d'entraînement toutes les 3 heures.
+- **Pourquoi :** deux heures voisines partagent presque les mêmes mesures. Garder chaque heure ajouterait surtout des quasi-doublons et rallongerait l'entraînement. Les moyennes utilisent toujours tous les relevés horaires.
+- **Écarté :** une ligne par heure, soit 871 400 lignes au lieu de 290 500, pour la même part de pannes (1,93 %).
