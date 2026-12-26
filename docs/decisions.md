@@ -47,3 +47,28 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** juger le modèle sur le rappel d'abord, puis la précision et l'AUC-PR, jamais sur l'exactitude seule.
 - **Pourquoi :** je cherche à prédire les pannes, et rater une panne coûte plus cher qu'un contrôle inutile (hypothèse à chiffrer à l'étape 4). Seuls 1,96 % des relevés sont suivis d'une panne : un modèle qui n'en prédit jamais aurait environ 98 % d'exactitude, sans rien détecter.
 - **Écarté :** l'exactitude, une moyenne dominée par les cas sans panne.
+
+## Étape 3 : construire les variables et la cible
+
+### 8. Deux types de cible dans la même table
+
+- **Choix :** une cible pour la machine (une panne dans les 24 heures) et une cible par pièce, de comp1 à comp4. Un modèle général et un modèle par pièce seront comparés à l'étape 4.
+- **Pourquoi :** le responsable doit savoir quelle pièce contrôler. On garde ainsi la vision générale et la vision fine.
+
+### 9. Une ligne toutes les 3 heures
+
+- **Choix :** une ligne d'entraînement toutes les 3 heures.
+- **Pourquoi :** deux heures voisines partagent presque les mêmes mesures. Garder chaque heure ajouterait surtout des quasi-doublons et rallongerait l'entraînement. Les moyennes utilisent toujours tous les relevés horaires.
+- **Écarté :** une ligne par heure, soit 871 400 lignes au lieu de 290 500, pour la même part de pannes (1,93 %).
+
+### 10. Les indices viennent du passé, la cible vient du futur
+
+- **Choix :** deux fichiers SQL séparés. `02_variables.sql` s'arrête à l'heure de la prédiction ; `03_cible.sql` est le seul à regarder les 24 heures suivantes. Pour l'âge d'une pièce, seuls les remplacements déjà faits comptent.
+- **Pourquoi :** 743 des 761 composants en panne sont remplacés à l'heure même de la panne. Utiliser ce remplacement avant qu'il ait lieu donnerait la réponse au modèle. Un test le vérifie : pièce remplacée le 4 puis le 10 mars, prédiction le 9 mars, âge attendu 5 jours.
+- **Limite :** le test porte sur l'âge des pièces, pas sur les moyennes ni sur les erreurs.
+
+### 11. Les bords de l'année écartés
+
+- **Choix :** garder seulement les lignes qui ont 24 relevés d'historique et 24 heures de futur connu.
+- **Pourquoi :** au début, les moyennes sur 24 heures seraient incomplètes. À la fin, on ne sait pas si une panne a suivi.
+- **Limite :** 21 composants en panne le 2 janvier ne sont précédés d'aucune ligne. Il en reste 740 sur 761.
