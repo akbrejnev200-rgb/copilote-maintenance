@@ -26,12 +26,12 @@ Mesurés sur novembre et décembre 2015, jamais utilisés pour l'apprentissage n
 | Approche | Rappel | Précision | AUC-PR | Pannes ratées (lignes) | Alertes inutiles (lignes) |
 |---|---|---|---|---|---|
 | Règle simple : une erreur dans les 24 h | 100 % | 20,4 % | - | 0 | 3 484 |
-| XGBoost général | 99,7 % | 97,5 % | 0,999 | 3 | 23 |
-| XGBoost par pièce | 99,7 % | 97,6 % | 0,996 | 3 | 22 |
-| PyTorch général | 99,4 % | 92,3 % | 0,995 | 5 | 74 |
-| PyTorch par pièce | 99,6 % | 93,6 % | 0,995 | 4 | 61 |
+| XGBoost général | 99,7 % | 93,2 % | 0,994 | 3 | 65 |
+| XGBoost par pièce | 99,7 % | 95,7 % | 0,993 | 3 | 40 |
+| PyTorch général | 99,1 % | 92,4 % | 0,994 | 8 | 73 |
+| PyTorch par pièce | 98,8 % | 95,8 % | 0,995 | 11 | 39 |
 
-**Ces scores ne se retrouveraient pas en usine.** Dans ces données simulées, chaque panne est précédée d'une erreur, et le capteur lié à la pièce se dérègle environ deux jours avant.
+**Ces scores ne se retrouveraient pas en usine.** Dans ces données simulées, chaque panne est précédée d'une erreur, et le capteur lié à la pièce se dérègle environ deux jours avant. L'âge des pièces n'est pas donné aux modèles, car il révélerait le calendrier de la simulation (décision 13 du [journal](docs/decisions.md)).
 
 ## Installation (Windows, PowerShell)
 

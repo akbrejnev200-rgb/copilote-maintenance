@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.models.entrainer import INTERDITES, choisir_seuil, preparer_indices
+from src.models.entrainer import AGES_PIECES, INTERDITES, choisir_seuil, preparer_indices
 
 REEL = np.array([1, 0, 0, 1, 0])
 PROBA = np.array([0.9, 0.8, 0.7, 0.6, 0.1])
@@ -20,5 +20,5 @@ def test_les_probabilites_egales_restent_ensemble():
 
 
 def test_aucune_colonne_interdite_dans_les_indices():
-    table = pd.DataFrame({c: [0] for c in INTERDITES} | {"volt_moy_3h": [170.0], "modele": ["model1"]})
+    table = pd.DataFrame({c: [0] for c in INTERDITES + AGES_PIECES} | {"volt_moy_3h": [170.0], "modele": ["model1"]})
     assert list(preparer_indices(table)) == ["volt_moy_3h", "modele_model1"]

@@ -22,6 +22,8 @@ GENERALE = ["panne_24h"]
 PIECES = [f"panne_comp{i}_24h" for i in range(1, 5)]
 # Jamais dans les indices : l'identité de la machine, la date, et ce que l'on cherche à prédire.
 INTERDITES = ["machine_id", "date_heure", "periode", *GENERALE, *PIECES]
+# Retirés aussi : dans ces données simulées, ils révèlent un calendrier de pannes tous les 15 jours.
+AGES_PIECES = [f"age_comp{i}_jours" for i in range(1, 5)]
 
 # Hypothèse à valider : une panne ratée coûte autant que 10 contrôles inutiles.
 COUT_PANNE_RATEE = 10
@@ -35,8 +37,8 @@ def charger():
 
 
 def preparer_indices(table):
-    """Retire les colonnes interdites et transforme le modèle de machine en colonnes 0/1."""
-    return pd.get_dummies(table.drop(columns=INTERDITES), columns=["modele"], dtype=float)
+    """Retire les colonnes interdites et les âges des pièces, puis transforme le modèle de machine en colonnes 0/1."""
+    return pd.get_dummies(table.drop(columns=INTERDITES + AGES_PIECES), columns=["modele"], dtype=float)
 
 
 def entrainer_xgboost(x_app, y_app, x_val, y_val, graine):

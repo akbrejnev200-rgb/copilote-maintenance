@@ -80,3 +80,10 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** janvier à août pour apprendre, septembre et octobre pour régler (validation), novembre et décembre pour juger (test). Les 24 heures avant chaque coupure sont écartées, car leur cible dépend de pannes de la période suivante.
 - **Pourquoi :** l'objectif du modèle est de prédire le futur. Si je mélangeais les dates, il aurait déjà vu, à l'apprentissage, des relevés presque identiques à ceux du test : la même machine, à quelques heures près. Il ressortirait des réponses déjà vues, et je le croirais performant alors qu'il ne l'est pas. En gardant l'ordre du temps, il apprend sur une période, se règle sur la suivante et il est jugé sur une période future qu'il n'a jamais vue.
 - **Écarté :** 6, 3 et 3 mois. Le test aurait 28 pannes de comp3 au lieu de 20, mais l'apprentissage 68 au lieu de 91.
+
+### 13. L'âge des pièces retiré des indices
+
+- **Choix :** les modèles ne reçoivent pas les 4 âges de pièces. L'âge de la machine reste, et les colonnes restent dans la table.
+- **Pourquoi :** dans une vraie usine, la date de remplacement d'une pièce serait connue, et son âge serait un indice utile. Ici, les données sont simulées : 652 pannes sur 719 tombent exactement 15, 30 ou 45 jours après le dernier remplacement sur la machine. Le modèle peut se baser sur ce calendrier au lieu de l'usure : pour comp2, l'indice le plus utilisé était l'âge de comp1, une autre pièce.
+- **Effet mesuré, XGBoost par pièce :** sur la validation, qui a servi à décider, le rappel reste à 100 % et la précision passe de 98,9 % à 98,6 %. Sur le test, le rappel reste à 99,7 % et la précision passe de 97,6 % à 95,7 %.
+- **Limite :** les scores du test avaient déjà été vus avant ce retrait. Avec de vraies données, il faudrait remettre ces âges et mesurer leur apport.
