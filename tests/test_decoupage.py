@@ -17,4 +17,5 @@ from src.models.decoupage import PERIODE
 ])
 def test_periode(date_heure, attendu):
     requete = f"SELECT {PERIODE} FROM (SELECT ?::TIMESTAMP AS date_heure)"
-    assert duckdb.execute(requete, [date_heure]).fetchone()[0] == attendu
+    with duckdb.connect() as connexion:
+        assert connexion.execute(requete, [date_heure]).fetchone()[0] == attendu
