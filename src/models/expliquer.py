@@ -29,14 +29,30 @@ def nombre(valeur):
     return f"{valeur:.1f}".replace(".", ",")
 
 
+def rediger_type(nom, piece, frequences):
+    """Compare les pannes de ce type de machine à la moyenne du parc, de janvier à août."""
+    ici, parc = frequences[nom], frequences["tous"]
+    rapport = ici / parc if parc else 1.0
+    if rapport >= 1.5:
+        constat = f"ont eu environ {rapport:.0f} fois plus de pannes de {piece} que la moyenne du parc"
+    elif rapport > 1.1:
+        constat = f"ont eu un peu plus de pannes de {piece} que la moyenne du parc"
+    elif rapport >= 0.9:
+        constat = f"ont eu à peu près autant de pannes de {piece} que la moyenne du parc"
+    else:
+        constat = f"ont eu moins de pannes de {piece} que la moyenne du parc"
+    # Type 1 et non « model1 » : le mot modèle se confondrait avec le modèle XGBoost.
+    return (f"Type de machine : cette machine est de type {nom.removeprefix('model')} "
+            f"(sur {len(frequences) - 1} types dans le parc). De janvier à août, les machines de ce type {constat} "
+            f"({nombre(ici)} par machine, contre {nombre(parc)})")
+
+
 def rediger(colonne, ligne, reperes, piece, frequences):
     """Une cause en une phrase : la valeur mesurée, puis le repère normal."""
     valeur, repere = ligne[colonne], reperes[colonne]
     if colonne.startswith("modele_"):
         nom = next(c for c in ligne.index if c.startswith("modele_") and ligne[c] == 1)
-        nom = nom.removeprefix("modele_")
-        return (f"Type de machine : {nom}, avec {nombre(frequences[nom])} panne(s) de {piece} par machine "
-                f"de janvier à août, contre {nombre(frequences['tous'])} en moyenne tous types confondus")
+        return rediger_type(nom.removeprefix("modele_"), piece, frequences)
     if colonne == "age_machine_annees":
         return f"Âge de la machine : {valeur:.0f} ans (la moitié des machines ont {repere['median']:.0f} ans ou moins)"
     if colonne.startswith("error"):

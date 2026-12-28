@@ -111,6 +111,6 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 ### 17. La pièce d'abord, puis trois causes
 
 - **Choix :** chaque alerte nomme la pièce qui risque de tomber en panne, puis donne au plus trois causes, avec la valeur mesurée et un repère normal. Si plusieurs pièces sont en alerte, chacune a sa propre explication.
-- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » seule n'est pas explicite : elle est comparée aux autres types de machine (3,0 pannes de comp3 par machine de janvier à août, contre 0,9 en moyenne).
+- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » seule n'est pas explicite : l'alerte dit que la machine est de type 1, sur 4 types, et compare ses pannes à la moyenne du parc (3,0 pannes de comp3 par machine de janvier à août, contre 0,9).
 - **Repères :** la plage habituelle contient 90 % des relevés de la période d'apprentissage qui ne sont pas suivis d'une panne. Une cause qui pèse moins de 10 % est annoncée comme secondaire.
 - **Limite :** SHAP montre les indices utilisés par le modèle, pas la cause physique de la panne. Les alertes inutiles ont des explications aussi convaincantes que les vraies.
