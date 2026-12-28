@@ -41,8 +41,8 @@ def preparer_indices(table):
     return pd.get_dummies(table.drop(columns=INTERDITES + AGES_PIECES), columns=["modele"], dtype=float)
 
 
-def entrainer_xgboost(x_app, y_app, x_val, y_val, graine):
-    """Un modèle par cible. Renvoie une fonction qui donne une probabilité par cible."""
+def entrainer_arbres(x_app, y_app, x_val, y_val, graine):
+    """Renvoie la liste des modèles XGBoost, un par cible."""
     modeles = []
     for cible in y_app.columns:
         modele = xgb.XGBClassifier(
@@ -53,7 +53,18 @@ def entrainer_xgboost(x_app, y_app, x_val, y_val, graine):
         )
         modele.fit(x_app, y_app[cible], eval_set=[(x_val, y_val[cible])], verbose=False)
         modeles.append(modele)
-    return lambda x: np.column_stack([m.predict_proba(x)[:, 1] for m in modeles])
+    return modeles
+
+
+def predire_arbres(modeles, x):
+    """Une colonne de probabilités par modèle."""
+    return np.column_stack([m.predict_proba(x)[:, 1] for m in modeles])
+
+
+def entrainer_xgboost(*donnees):
+    """Un modèle par cible. Renvoie une fonction qui donne une probabilité par cible."""
+    modeles = entrainer_arbres(*donnees)
+    return lambda x: predire_arbres(modeles, x)
 
 
 def entrainer_reseau(x_app, y_app, x_val, y_val, graine):
