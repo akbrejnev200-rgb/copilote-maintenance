@@ -19,6 +19,20 @@ Version 1 en construction. Les données sont importées et la table d'entraînem
 | 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
 
+## Résultats
+
+Mesurés sur novembre et décembre 2015, jamais utilisés pour l'apprentissage ni pour les seuils : 48 300 lignes, dont 894 suivies d'une panne.
+
+| Approche | Rappel | Précision | AUC-PR | Pannes ratées (lignes) | Alertes inutiles (lignes) |
+|---|---|---|---|---|---|
+| Règle simple : une erreur dans les 24 h | 100 % | 20,4 % | - | 0 | 3 484 |
+| XGBoost général | 99,7 % | 97,5 % | 0,999 | 3 | 23 |
+| XGBoost par pièce | 99,7 % | 97,6 % | 0,996 | 3 | 22 |
+| PyTorch général | 99,4 % | 92,3 % | 0,995 | 5 | 74 |
+| PyTorch par pièce | 99,6 % | 93,6 % | 0,995 | 4 | 61 |
+
+**Ces scores ne se retrouveraient pas en usine.** Dans ces données simulées, chaque panne est précédée d'une erreur, et le capteur lié à la pièce se dérègle environ deux jours avant.
+
 ## Installation (Windows, PowerShell)
 
 Prérequis : Git et Python 3.13 (`winget install --id Python.Python.3.13 -e`).
@@ -50,6 +64,16 @@ Construire ensuite la table d'entraînement :
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.features.construire
+```
+
+Entraîner et comparer les modèles, puis ouvrir le suivi MLflow :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.entrainer
+```
+
+```powershell
+.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).

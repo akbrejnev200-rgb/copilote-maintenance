@@ -72,3 +72,11 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** garder seulement les lignes qui ont 24 relevés d'historique et 24 heures de futur connu.
 - **Pourquoi :** au début, les moyennes sur 24 heures seraient incomplètes. À la fin, on ne sait pas si une panne a suivi.
 - **Limite :** 21 composants en panne le 2 janvier ne sont précédés d'aucune ligne. Il en reste 740 sur 761.
+
+## Étape 4 : entraîner et comparer les modèles
+
+### 12. Un découpage par date
+
+- **Choix :** janvier à août pour apprendre, septembre et octobre pour régler (validation), novembre et décembre pour juger (test). Les 24 heures avant chaque coupure sont écartées, car leur cible dépend de pannes de la période suivante.
+- **Pourquoi :** l'objectif du modèle est de prédire le futur. Si je mélangeais les dates, il aurait déjà vu, à l'apprentissage, des relevés presque identiques à ceux du test : la même machine, à quelques heures près. Il ressortirait des réponses déjà vues, et je le croirais performant alors qu'il ne l'est pas. En gardant l'ordre du temps, il apprend sur une période, se règle sur la suivante et il est jugé sur une période future qu'il n'a jamais vue.
+- **Écarté :** 6, 3 et 3 mois. Le test aurait 28 pannes de comp3 au lieu de 20, mais l'apprentissage 68 au lieu de 91.
