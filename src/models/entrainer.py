@@ -25,7 +25,7 @@ INTERDITES = ["machine_id", "date_heure", "periode", *GENERALE, *PIECES]
 # Retirés aussi : dans ces données simulées, ils révèlent un calendrier de pannes tous les 15 jours.
 AGES_PIECES = [f"age_comp{i}_jours" for i in range(1, 5)]
 
-# Hypothèse à valider : une panne ratée coûte autant que 10 contrôles inutiles.
+# Une panne ratée coûte plus cher qu'un contrôle inutile. Le chiffre 10 est une hypothèse.
 COUT_PANNE_RATEE = 10
 
 

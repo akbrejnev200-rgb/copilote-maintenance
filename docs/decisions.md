@@ -93,4 +93,10 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** quatre modèles XGBoost, un par pièce. La machine est en alerte dès qu'une de ses pièces dépasse son seuil.
 - **Pourquoi :** sur le test, il fait aussi bien que le modèle général en rappel (99,7 % tous les deux), avec une précision au moins équivalente (95,7 % contre 93,2 %). Il apporte surtout plus de détail : le responsable sait quelle pièce contrôler, pas seulement quelle machine.
 - **Limite :** l'écart de précision est faible. Sur trois tirages au hasard, le modèle par pièce donne 40, 47 et 45 alertes inutiles sur le test, contre 65, 50 et 48 pour le général. Sur la validation : 13, 22 et 21, contre 21, 22 et 22.
-- **Écarté :** le réseau PyTorch, qui rate plus de lignes avant panne sur le test (8 et 11, contre 3).
+- **Écarté :** le réseau PyTorch par pièce. Sur le test, sa précision est presque la même (95,8 %, 39 alertes inutiles contre 40), mais il rate 11 lignes avant panne au lieu de 3. Le rappel passe en premier (décision 7).
+
+### 15. Un seuil d'alerte réglé par le coût des erreurs
+
+- **Choix :** chaque pièce a son seuil, choisi sur la validation pour coûter le moins cher, en comptant 10 pour une panne ratée et 1 pour un contrôle inutile.
+- **Pourquoi :** une panne surprise coûtera toujours plus cher qu'une fausse alerte. Une fausse alerte mène juste à une inspection : on constate qu'il n'y a aucun problème et qu'il ne faut rien remplacer. L'alerte doit donc se déclencher facilement.
+- **Limite :** le chiffre 10 est une hypothèse, à remplacer par les vrais coûts de l'entreprise. Il pèse peu ici : les seuils sont les mêmes pour les rapports testés de 2 à 100.
