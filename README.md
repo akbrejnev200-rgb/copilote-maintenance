@@ -6,18 +6,34 @@ Repère les machines qui risquent de tomber en panne dans les 24 heures, expliqu
 
 ## État du projet
 
-Version 1 en construction. Les données sont importées et la table d'entraînement est construite ; l'application n'existe pas encore.
+Version 1 en construction. Les modèles sont entraînés et comparés ; l'application n'existe pas encore.
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Préparer le dépôt | Fait |
 | 2 | Charger et explorer les données (DuckDB) | Fait |
 | 3 | Construire les variables et la cible (SQL) | Fait |
-| 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | À faire |
+| 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | Fait |
 | 5 | Expliquer les alertes (SHAP) | À faire |
 | 6 | Créer l'agent RAG (LangGraph, FAISS) | À faire |
 | 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
+
+## Résultats
+
+Mesurés sur novembre et décembre 2015, jamais utilisés pour l'apprentissage ni pour les seuils : 48 300 lignes, dont 894 suivies d'une panne.
+
+| Approche | Rappel | Précision | AUC-PR | Pannes ratées (lignes) | Alertes inutiles (lignes) |
+|---|---|---|---|---|---|
+| Règle simple : une erreur dans les 24 h | 100 % | 20,4 % | - | 0 | 3 484 |
+| XGBoost général | 99,7 % | 93,2 % | 0,994 | 3 | 65 |
+| XGBoost par pièce | 99,7 % | 95,7 % | 0,993 | 3 | 40 |
+| PyTorch général | 99,1 % | 92,4 % | 0,994 | 8 | 73 |
+| PyTorch par pièce | 98,8 % | 95,8 % | 0,995 | 11 | 39 |
+
+Modèle retenu : **XGBoost par pièce**. Il fait au moins aussi bien que le modèle général et indique la pièce à contrôler.
+
+**Ces scores ne se retrouveraient pas en usine.** Dans ces données simulées, chaque panne est précédée d'une erreur, et le capteur lié à la pièce se dérègle environ deux jours avant. L'âge des pièces n'est pas donné aux modèles, car il révélerait le calendrier de la simulation (décision 13 du [journal](docs/decisions.md)).
 
 ## Installation (Windows, PowerShell)
 
@@ -50,6 +66,16 @@ Construire ensuite la table d'entraînement :
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.features.construire
+```
+
+Entraîner et comparer les modèles, puis ouvrir le suivi MLflow :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.entrainer
+```
+
+```powershell
+.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).

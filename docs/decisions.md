@@ -72,3 +72,31 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** garder seulement les lignes qui ont 24 relevés d'historique et 24 heures de futur connu.
 - **Pourquoi :** au début, les moyennes sur 24 heures seraient incomplètes. À la fin, on ne sait pas si une panne a suivi.
 - **Limite :** 21 composants en panne le 2 janvier ne sont précédés d'aucune ligne. Il en reste 740 sur 761.
+
+## Étape 4 : entraîner et comparer les modèles
+
+### 12. Un découpage par date
+
+- **Choix :** janvier à août pour apprendre, septembre et octobre pour régler (validation), novembre et décembre pour juger (test). Les 24 heures avant chaque coupure sont écartées, car leur cible dépend de pannes de la période suivante.
+- **Pourquoi :** l'objectif du modèle est de prédire le futur. Si je mélangeais les dates, il aurait déjà vu, à l'apprentissage, des relevés presque identiques à ceux du test : la même machine, à quelques heures près. Il ressortirait des réponses déjà vues, et je le croirais performant alors qu'il ne l'est pas. En gardant l'ordre du temps, il apprend sur une période, se règle sur la suivante et il est jugé sur une période future qu'il n'a jamais vue.
+- **Écarté :** 6, 3 et 3 mois. Le test aurait 28 pannes de comp3 au lieu de 20, mais l'apprentissage 68 au lieu de 91.
+
+### 13. L'âge des pièces retiré des indices
+
+- **Choix :** les modèles ne reçoivent pas les 4 âges de pièces. L'âge de la machine reste, et les colonnes restent dans la table.
+- **Pourquoi :** dans une vraie usine, la date de remplacement d'une pièce serait connue, et son âge serait un indice utile. Ici, les données sont simulées : 652 pannes sur 719 tombent exactement 15, 30 ou 45 jours après le dernier remplacement sur la machine. Le modèle peut se baser sur ce calendrier au lieu de l'usure : pour comp2, l'indice le plus utilisé était l'âge de comp1, une autre pièce.
+- **Effet mesuré, XGBoost par pièce :** sur la validation, qui a servi à décider, le rappel reste à 100 % et la précision passe de 98,9 % à 98,6 %. Sur le test, le rappel reste à 99,7 % et la précision passe de 97,6 % à 95,7 %.
+- **Limite :** les scores du test avaient déjà été vus avant ce retrait. Avec de vraies données, il faudrait remettre ces âges et mesurer leur apport.
+
+### 14. XGBoost par pièce
+
+- **Choix :** quatre modèles XGBoost, un par pièce. La machine est en alerte dès qu'une de ses pièces dépasse son seuil.
+- **Pourquoi :** sur le test, il fait aussi bien que le modèle général en rappel (99,7 % tous les deux), avec une précision au moins équivalente (95,7 % contre 93,2 %). Il apporte surtout plus de détail : le responsable sait quelle pièce contrôler, pas seulement quelle machine.
+- **Limite :** l'écart de précision est faible. Sur trois tirages au hasard, le modèle par pièce donne 40, 47 et 45 alertes inutiles sur le test, contre 65, 50 et 48 pour le général. Sur la validation : 13, 22 et 21, contre 21, 22 et 22.
+- **Écarté :** le réseau PyTorch par pièce. Sur le test, sa précision est presque la même (95,8 %, 39 alertes inutiles contre 40), mais il rate 11 lignes avant panne au lieu de 3. Le rappel passe en premier (décision 7).
+
+### 15. Un seuil d'alerte réglé par le coût des erreurs
+
+- **Choix :** chaque pièce a son seuil, choisi sur la validation pour coûter le moins cher, en comptant 10 pour une panne ratée et 1 pour un contrôle inutile.
+- **Pourquoi :** une panne surprise coûtera toujours plus cher qu'une fausse alerte. Une fausse alerte mène juste à une inspection : on constate qu'il n'y a aucun problème et qu'il ne faut rien remplacer. L'alerte doit donc se déclencher facilement.
+- **Limite :** le chiffre 10 est une hypothèse, à remplacer par les vrais coûts de l'entreprise. Il pèse peu ici : les seuils sont les mêmes pour les rapports testés de 2 à 100.
