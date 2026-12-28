@@ -92,5 +92,5 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 
 - **Choix :** quatre modèles XGBoost, un par pièce. La machine est en alerte dès qu'une de ses pièces dépasse son seuil.
 - **Pourquoi :** sur le test, il fait aussi bien que le modèle général en rappel (99,7 % tous les deux), avec une précision au moins équivalente (95,7 % contre 93,2 %). Il apporte surtout plus de détail : le responsable sait quelle pièce contrôler, pas seulement quelle machine.
-- **Limite :** l'écart de précision est faible. Avec deux autres tirages au hasard, il n'est plus que de 0,3 point.
+- **Limite :** l'écart de précision est faible. Sur trois tirages au hasard, le modèle par pièce donne 40, 47 et 45 alertes inutiles sur le test, contre 65, 50 et 48 pour le général. Sur la validation : 13, 22 et 21, contre 21, 22 et 22.
 - **Écarté :** le réseau PyTorch, qui rate plus de lignes avant panne sur le test (8 et 11, contre 3).
