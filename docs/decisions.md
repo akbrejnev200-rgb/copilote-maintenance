@@ -87,3 +87,10 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Pourquoi :** dans une vraie usine, la date de remplacement d'une pièce serait connue, et son âge serait un indice utile. Ici, les données sont simulées : 652 pannes sur 719 tombent exactement 15, 30 ou 45 jours après le dernier remplacement sur la machine. Le modèle peut se baser sur ce calendrier au lieu de l'usure : pour comp2, l'indice le plus utilisé était l'âge de comp1, une autre pièce.
 - **Effet mesuré, XGBoost par pièce :** sur la validation, qui a servi à décider, le rappel reste à 100 % et la précision passe de 98,9 % à 98,6 %. Sur le test, le rappel reste à 99,7 % et la précision passe de 97,6 % à 95,7 %.
 - **Limite :** les scores du test avaient déjà été vus avant ce retrait. Avec de vraies données, il faudrait remettre ces âges et mesurer leur apport.
+
+### 14. XGBoost par pièce
+
+- **Choix :** quatre modèles XGBoost, un par pièce. La machine est en alerte dès qu'une de ses pièces dépasse son seuil.
+- **Pourquoi :** sur le test, il fait aussi bien que le modèle général en rappel (99,7 % tous les deux), avec une précision au moins équivalente (95,7 % contre 93,2 %). Il apporte surtout plus de détail : le responsable sait quelle pièce contrôler, pas seulement quelle machine.
+- **Limite :** l'écart de précision est faible. Avec deux autres tirages au hasard, il n'est plus que de 0,3 point.
+- **Écarté :** le réseau PyTorch, qui rate plus de lignes avant panne sur le test (8 et 11, contre 3).
