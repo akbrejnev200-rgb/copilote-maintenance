@@ -18,7 +18,7 @@ REPERES = {
 
 
 def causes(*poids):
-    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES, "comp1", {})
+    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES, {})
 
 
 def test_les_causes_sont_regroupees_et_classees():
@@ -46,7 +46,8 @@ def test_une_erreur_absente_n_est_pas_une_cause():
 ])
 def test_le_type_de_machine_est_compare_au_parc(ici, constat):
     ligne = pd.Series({"modele_model1": 1.0, "modele_model2": 0.0})
-    phrase = rediger("modele_model1", ligne, {"modele_model1": {}}, "comp3",
-                     {"model1": ici, "model2": 0.8, "tous": 1.0})
-    assert "cette machine est de type 1 (sur 2 types dans le parc)" in phrase
+    contexte = {"machine_id": 23, "piece": "comp3", "effectifs": {"model1": 16, "model2": 17},
+                "frequences": {"model1": ici, "model2": 0.8, "tous": 1.0}}
+    phrase = rediger("modele_model1", ligne, {"modele_model1": {}}, contexte)
+    assert "la machine 23 est de type 1, comme 15 autres machines du parc" in phrase
     assert f"ont eu {constat} de comp3 que la moyenne du parc" in phrase

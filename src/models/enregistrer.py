@@ -67,12 +67,14 @@ if __name__ == "__main__":
     mesures, seuils, _ = evaluer(table, indices, lambda *_: lambda x: predire_arbres(relus, x), PIECES)
     with duckdb.connect(str(BASE), read_only=True) as connexion:
         frequences = pannes_par_type(connexion)
+        effectifs = dict(connexion.execute("SELECT modele, count(*) FROM machines GROUP BY modele").fetchall())
     reglages = {
         "graine": GRAINE,
         "colonnes": list(indices.columns),
         "seuils": seuils,
         # Apprentissage seulement, sans les lignes suivies d'une panne.
         "pannes_par_type": frequences,
+        "machines_par_type": effectifs,
         "reperes": calculer_reperes(indices, app & (table.panne_24h == 0)),
     }
     (DOSSIER / "reglages.json").write_text(json.dumps(reglages, indent=2, ensure_ascii=False), encoding="utf-8")
