@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from src.models.expliquer import trois_causes
+from src.models.expliquer import rediger, trois_causes
 
 LIGNE = pd.Series({"volt_moy_3h": 180.0, "volt_moy_24h": 188.0, "rotate_moy_24h": 450.0,
                    "error1_24h": 1.0, "error2_24h": 0.0, "age_machine_annees": 14.0})
@@ -17,7 +17,7 @@ REPERES = {
 
 
 def causes(*poids):
-    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES)
+    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES, "comp1", {})
 
 
 def test_les_causes_sont_regroupees_et_classees():
@@ -35,3 +35,10 @@ def test_un_indice_qui_baisse_le_risque_n_est_pas_une_cause():
 
 def test_une_erreur_absente_n_est_pas_une_cause():
     assert "error2" not in [c["indice"] for c in causes(0.0, 3.0, 0.0, 1.0, 2.0, 0.1)]
+
+
+def test_le_type_de_machine_est_compare_aux_autres():
+    ligne = pd.Series({"modele_model1": 1.0, "modele_model2": 0.0})
+    phrase = rediger("modele_model1", ligne, {"modele_model1": {}}, "comp3", {"model1": 2.5, "tous": 1.0})
+    assert phrase == ("Type de machine : model1, avec 2,5 panne(s) de comp3 par machine "
+                      "de janvier à août, contre 1,0 en moyenne tous types confondus")

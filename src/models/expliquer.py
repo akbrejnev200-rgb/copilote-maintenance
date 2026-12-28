@@ -29,12 +29,14 @@ def nombre(valeur):
     return f"{valeur:.1f}".replace(".", ",")
 
 
-def rediger(colonne, ligne, reperes):
+def rediger(colonne, ligne, reperes, piece, frequences):
     """Une cause en une phrase : la valeur mesurée, puis le repère normal."""
     valeur, repere = ligne[colonne], reperes[colonne]
     if colonne.startswith("modele_"):
         nom = next(c for c in ligne.index if c.startswith("modele_") and ligne[c] == 1)
-        return f"Type de machine : {nom.removeprefix('modele_')}"
+        nom = nom.removeprefix("modele_")
+        return (f"Type de machine : {nom}, avec {nombre(frequences[nom])} panne(s) de {piece} par machine "
+                f"de janvier à août, contre {nombre(frequences['tous'])} en moyenne tous types confondus")
     if colonne == "age_machine_annees":
         return f"Âge de la machine : {valeur:.0f} ans (la moitié des machines ont {repere['median']:.0f} ans ou moins)"
     if colonne.startswith("error"):
@@ -46,7 +48,7 @@ def rediger(colonne, ligne, reperes):
             f"({nombre(repere['bas'])} à {nombre(repere['haut'])})")
 
 
-def trois_causes(contributions, ligne, reperes):
+def trois_causes(contributions, ligne, reperes, piece, frequences):
     """Les familles d'indices qui font le plus monter le risque, trois au maximum."""
     # Les contributions SHAP s'additionnent : on peut donc les regrouper par famille.
     familles = contributions.groupby(famille).sum()
@@ -59,7 +61,7 @@ def trois_causes(contributions, ligne, reperes):
         colonnes = contributions[[c for c in contributions.index if famille(c) == nom]]
         part = poids / hausses.sum()
         causes.append({"indice": nom, "part": float(part), "secondaire": bool(part < PART_SECONDAIRE),
-                       "phrase": rediger(colonnes.idxmax(), ligne, reperes)})
+                       "phrase": rediger(colonnes.idxmax(), ligne, reperes, piece, frequences)})
     return causes
 
 
@@ -70,7 +72,7 @@ def expliquer(table, modeles, reglages):
     probas = predire_arbres(modeles, indices)
     alertes = []
     for i, cible in enumerate(PIECES):
-        seuil = reglages["seuils"][cible]
+        piece, seuil = cible.split("_")[1], reglages["seuils"][cible]
         en_alerte = probas[:, i] >= seuil
         if not en_alerte.any():
             continue
@@ -80,14 +82,17 @@ def expliquer(table, modeles, reglages):
         for position, proba in zip(lignes.index, probas[en_alerte, i]):
             alertes.append({
                 "machine_id": int(table.machine_id[position]), "date_heure": table.date_heure[position],
-                "piece": cible.split("_")[1], "probabilite": float(proba), "seuil": seuil,
-                "causes": trois_causes(valeurs.loc[position], lignes.loc[position], reglages["reperes"]),
+                "piece": piece, "probabilite": float(proba), "seuil": seuil,
+                "causes": trois_causes(valeurs.loc[position], lignes.loc[position], reglages["reperes"],
+                                       piece, reglages["pannes_par_type"][piece]),
             })
     return sorted(alertes, key=lambda a: -a["probabilite"])
 
 
 def afficher(alerte):
-    print(f"\nMachine {alerte['machine_id']} : {alerte['piece']} à contrôler, risque de panne dans les 24 h")
+    print(f"\nMachine {alerte['machine_id']} : risque de panne dans les 24 h")
+    print(f"Pièce qui risque de tomber en panne : {alerte['piece']}")
+    print("Pourquoi cette alerte :")
     for rang, cause in enumerate(alerte["causes"], 1):
         print(f"  {rang}. {cause['phrase']}{' [indice secondaire]' if cause['secondaire'] else ''}")
 

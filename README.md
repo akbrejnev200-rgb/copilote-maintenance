@@ -78,6 +78,16 @@ Entraîner et comparer les modèles, puis ouvrir le suivi MLflow :
 .\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db
 ```
 
+Enregistrer le modèle retenu dans `modeles/` (non publié), puis afficher les alertes expliquées d'une date :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.enregistrer
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.expliquer --date "2015-11-15 06:00"
+```
+
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 
 ### Environnement testé
