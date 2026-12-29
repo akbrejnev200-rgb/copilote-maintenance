@@ -6,7 +6,7 @@ Repère les machines qui risquent de tomber en panne dans les 24 heures, expliqu
 
 ## État du projet
 
-Version 1 en construction. Les modèles sont entraînés et comparés, et chaque alerte est expliquée ; l'application n'existe pas encore.
+Version 1 en construction. Les modèles sont entraînés et comparés, et chaque alerte est expliquée et un agent répond à partir des fiches ; l'application n'existe pas encore.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -15,7 +15,7 @@ Version 1 en construction. Les modèles sont entraînés et comparés, et chaque
 | 3 | Construire les variables et la cible (SQL) | Fait |
 | 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | Fait |
 | 5 | Expliquer les alertes (SHAP) | Fait |
-| 6 | Créer l'agent RAG (LangGraph, FAISS) | À faire |
+| 6 | Créer l'agent RAG (LangGraph, FAISS) | Fait |
 | 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
 
@@ -87,6 +87,24 @@ Enregistrer le modèle retenu dans `modeles/` (non publié), puis afficher les a
 ```powershell
 .\.venv\Scripts\python.exe -m src.models.expliquer --date "2015-11-15 06:00"
 ```
+
+### Agent
+
+L'agent cherche dans les 11 [fiches fictives](docs/procedures/), puis répond en citant sa fiche ou dit qu'il n'a rien trouvé. Il lui faut une clé [OpenRouter](https://openrouter.ai/settings/keys), à coller dans `.env`, un fichier ignoré par Git :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```powershell
+notepad .env
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m src.agent.agent "La machine tourne trop lentement, que contrôler ?"
+```
+
+La première question télécharge le modèle de recherche (environ 1,1 Go). Seuls les modèles gratuits d'OpenRouter sont acceptés.
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 

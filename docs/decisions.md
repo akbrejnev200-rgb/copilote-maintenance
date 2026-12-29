@@ -122,3 +122,32 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Pourquoi :** l'alerte donne le risque de panne, la mesure anormale (par exemple la pression), l'erreur signalée et parfois le type de la machine. Avec ces éléments, un contrôleur sait déjà qu'il y a un problème. Les causes sont calculées pour chaque alerte.
 - **Pourquoi SHAP :** il mesure, pour chaque alerte, combien chaque indice fait monter ou baisser le risque calculé. Ces contributions s'additionnent, donc la tension sur 3 heures et sur 24 heures peut être regroupée en une seule cause.
 - **Écarté :** l'importance globale des indices de XGBoost. Elle décrit le modèle en général, pas l'alerte d'une machine précise.
+
+## Étape 6 : créer l'agent RAG
+
+### 19. Citer sa fiche, ou dire qu'on n'a rien trouvé
+
+- **Choix :** chaque réponse cite la fiche utilisée. Si aucune ne correspond, l'agent dit qu'il n'a rien trouvé.
+- **Pourquoi citer :** pour la traçabilité. La personne qui contrôle la pièce peut aller vérifier directement dans la fiche.
+- **Pourquoi refuser :** le vrai danger serait que l'agent fabrique une réponse à une question qu'il ne connaît pas. Elle pourrait conduire à une mauvaise manipulation. Il faut donc le cadrer pour qu'il dise « je ne sais pas » au lieu d'halluciner.
+- **Limite :** refuser réduit le risque d'invention, mais ne prouve pas que l'agent n'invente jamais. L'évaluation sur une quarantaine de questions est prévue en version 2.
+
+### 20. Une recherche locale avec FAISS
+
+- **Choix :** les 11 fiches sont découpées par partie, puis transformées en vecteurs sur le PC par Qwen3-Embedding-0.6B. FAISS retrouve les trois fiches les plus proches de la question.
+- **Pourquoi :** c'est gratuit et sans clé. Les mots de la question n'ont pas besoin d'être ceux de la fiche. Parmi les quatre modèles essayés, c'est celui qui a le mieux retrouvé les fiches sur 15 questions d'essai.
+- **Pourquoi trois fiches :** sur 15 nouvelles questions, la bonne fiche était en tête 9 fois, mais toujours dans les trois premières. Le modèle de langage choisit ensuite la bonne, ou refuse.
+- **Limite :** questions écrites pour l'essai, peu nombreuses, et le seuil a été réglé après les avoir vues. Avec 11 fiches, une recherche plus simple suffirait ; FAISS sert si leur nombre augmente. Le modèle pèse 1,12 Go, à prendre en compte pour la mise en ligne.
+
+### 21. LangGraph pour organiser l'agent
+
+- **Choix :** quatre étapes : chercher, rédiger, vérifier la citation, refuser.
+- **Pourquoi :** le chemin est écrit dans le code, pas décidé par le modèle de langage. Sans fiche assez proche, il n'est même pas appelé. Chaque étape se teste séparément, avec un faux modèle.
+- **Limite :** le code vérifie que la fiche citée a bien été fournie, pas que chaque phrase lui est fidèle.
+
+### 22. Un modèle gratuit sur OpenRouter
+
+- **Choix :** Nemotron 3.5 Super VL, de NVIDIA, dans sa version gratuite. Son nom est un réglage dans `.env`.
+- **Pourquoi :** j'utilise déjà OpenRouter, et on peut changer de modèle sans toucher au code. Pour éviter une dépense, le code refuse tout modèle dont le nom ne finit pas par `:free`. Une même demande n'est envoyée qu'une fois, car les réponses sont gardées en cache.
+- **Mesuré sur 8 questions d'essai :** 5 bonnes fiches citées sur 5 et 3 refus sur 3, en 3 à 28 secondes. C'est trop peu pour conclure.
+- **Limite :** 50 demandes gratuites par jour. Gemma 4, GLM 5.3 et INTELLECT-4 étaient saturés pendant l'essai : leur qualité n'a pas été comparée.
