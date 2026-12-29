@@ -6,7 +6,7 @@ Repère les machines qui risquent de tomber en panne dans les 24 heures, expliqu
 
 ## État du projet
 
-Version 1 en construction. Les modèles sont entraînés et comparés ; l'application n'existe pas encore.
+Version 1 en construction. Les modèles sont entraînés et comparés, et chaque alerte est expliquée ; l'application n'existe pas encore.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -14,7 +14,7 @@ Version 1 en construction. Les modèles sont entraînés et comparés ; l'applic
 | 2 | Charger et explorer les données (DuckDB) | Fait |
 | 3 | Construire les variables et la cible (SQL) | Fait |
 | 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | Fait |
-| 5 | Expliquer les alertes (SHAP) | À faire |
+| 5 | Expliquer les alertes (SHAP) | Fait |
 | 6 | Créer l'agent RAG (LangGraph, FAISS) | À faire |
 | 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
@@ -76,6 +76,16 @@ Entraîner et comparer les modèles, puis ouvrir le suivi MLflow :
 
 ```powershell
 .\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Enregistrer le modèle retenu dans `modeles/` (non publié), puis afficher les alertes expliquées d'une date :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.enregistrer
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m src.models.expliquer --date "2015-11-15 06:00"
 ```
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).

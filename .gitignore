@@ -14,3 +14,6 @@ data/*
 # Sorties d'entraînement
 mlruns/
 mlflow.db
+
+# Modèle enregistré : se recrée avec python -m src.models.enregistrer
+/modeles/

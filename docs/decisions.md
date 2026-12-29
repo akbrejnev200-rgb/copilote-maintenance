@@ -100,3 +100,25 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** chaque pièce a son seuil, choisi sur la validation pour coûter le moins cher, en comptant 10 pour une panne ratée et 1 pour un contrôle inutile.
 - **Pourquoi :** une panne surprise coûtera toujours plus cher qu'une fausse alerte. Une fausse alerte mène juste à une inspection : on constate qu'il n'y a aucun problème et qu'il ne faut rien remplacer. L'alerte doit donc se déclencher facilement.
 - **Limite :** le chiffre 10 est une hypothèse, à remplacer par les vrais coûts de l'entreprise. Il pèse peu ici : les seuils sont les mêmes pour les rapports testés de 2 à 100.
+
+## Étape 5 : expliquer les alertes
+
+### 16. Le modèle enregistré avec ses réglages, hors de GitHub
+
+- **Choix :** `enregistrer.py` crée le dossier `modeles/` : les 4 modèles, l'ordre des colonnes, les seuils et les plages habituelles. Il relit ensuite les fichiers et recalcule les scores.
+- **Pourquoi :** un modèle seul ne suffit pas. Avec des colonnes dans un autre ordre ou un autre seuil, les alertes seraient fausses. Le modèle relu redonne les scores de l'étape 4 : sur le test, 3 lignes ratées et 40 alertes inutiles. Ces fichiers se recréent avec une commande, donc ils ne sont pas publiés.
+
+### 17. La pièce d'abord, puis trois causes
+
+- **Choix :** chaque alerte nomme la pièce qui risque de tomber en panne, puis donne au plus trois causes, avec la valeur mesurée et un repère normal. Si plusieurs pièces sont en alerte, chacune a sa propre explication.
+- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » n'est pas explicite : l'alerte dit simplement « la machine 23 est de type 1 ».
+- **Repères :** la plage habituelle contient 90 % des relevés de la période d'apprentissage qui ne sont pas suivis d'une panne. Une cause qui pèse moins de 10 % est annoncée comme secondaire.
+- **Écarté :** comparer, dans l'alerte, les pannes de ce type de machine à la moyenne du parc. La phrase devenait trop longue.
+- **Limite :** SHAP montre les indices utilisés par le modèle, pas la cause physique de la panne. Les alertes inutiles ont des explications aussi convaincantes que les vraies.
+
+### 18. Expliquer chaque alerte avec SHAP
+
+- **Choix :** calculer les causes de chaque alerte avec SHAP, au lieu d'afficher seulement « machine 23 en danger ».
+- **Pourquoi :** l'alerte donne le risque de panne, la mesure anormale (par exemple la pression), l'erreur signalée et parfois le type de la machine. Avec ces éléments, un contrôleur sait déjà qu'il y a un problème. Les causes sont calculées pour chaque alerte.
+- **Pourquoi SHAP :** il mesure, pour chaque alerte, combien chaque indice fait monter ou baisser le risque calculé. Ces contributions s'additionnent, donc la tension sur 3 heures et sur 24 heures peut être regroupée en une seule cause.
+- **Écarté :** l'importance globale des indices de XGBoost. Elle décrit le modèle en général, pas l'alerte d'une machine précise.
