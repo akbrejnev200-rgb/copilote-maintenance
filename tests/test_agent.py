@@ -47,6 +47,13 @@ def test_refus_si_la_citation_ne_tient_pas(brouillon):
     assert lancer([P03], brouillon)["reponse"] == REFUS
 
 
+@pytest.mark.parametrize("question, precisee", [("quand utiliser la fiche PO3", True), ("La pression est trop haute", False)])
+def test_la_precision_est_reservee_aux_fiches_nommees(question, precisee):
+    recus = []
+    construire(FausseRecherche([P03]), lambda messages: recus.append(messages) or "").invoke({"question": question})
+    assert ("PRÉCISION" in recus[0][1]["content"]) == precisee
+
+
 @pytest.fixture
 def cle(monkeypatch):
     monkeypatch.setattr("src.agent.modele.load_dotenv", lambda chemin: None)

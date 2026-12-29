@@ -11,7 +11,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from src.agent.modele import ErreurModele, demander
-from src.agent.recherche import Recherche
+from src.agent.recherche import Recherche, numeros_cites
 
 REFUS = "Je n'ai trouvé aucune fiche de procédure qui corresponde à cette question."
 
@@ -29,6 +29,13 @@ Une étape par ligne, commençant par « - », en une phrase courte. Garde toute
 arrêt de la machine, mise en sécurité, personne habilitée. Garde le numéro des fiches à suivre, comme P10.
 Appelle les pièces par leur nom, comme « le roulement », jamais comp1, comp2, comp3 ou comp4.
 « fiches » contient les numéros des fiches utilisées. Si aucune ne convient : {"fiches": [], "reponse": ""}"""
+
+
+# Ajouté seulement quand la question nomme une fiche : « quand utiliser la P03 » n'attend pas toute la procédure.
+FICHE_NOMMEE = """La question nomme cette fiche : elle convient donc. Réponds à ce qui est demandé, et à cela seulement.
+Donne toutes les étapes, sous leurs titres, si la question demande quoi faire ou ce que dit la fiche.
+Sinon, réponds en deux ou trois phrases, sans titre ni étape. Écris « code d'erreur 4 », jamais error4,
+et « le régulateur de pression », jamais comp3 : chaque fiche donne le nom de sa pièce."""
 
 
 class Etat(TypedDict, total=False):
@@ -57,9 +64,10 @@ def construire(recherche, demander=demander):
 
     def rediger(etat):
         fiches = "\n\n".join(fiche["texte"] for fiche in etat["trouvees"])
+        precision = f"\n\nPRÉCISION\n\n{FICHE_NOMMEE}" if numeros_cites(etat["question"]) else ""
         return {"brouillon": demander([
             {"role": "system", "content": CONSIGNES},
-            {"role": "user", "content": f"FICHES\n\n{fiches}\n\nQUESTION\n\n{etat['question']}"},
+            {"role": "user", "content": f"FICHES\n\n{fiches}\n\nQUESTION\n\n{etat['question']}{precision}"},
         ])}
 
     def verifier(etat):

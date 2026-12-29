@@ -23,6 +23,9 @@ CONSIGNE = "Instruct: Retrouver la fiche de maintenance qui répond à la questi
 # Seuil bas exprès : il écarte les questions sans rapport. Entre les fiches qui restent, le modèle
 # de langage choisit celle qui convient, ou refuse (« la machine surchauffe » ressemble à une vraie alerte).
 SEUIL = 0.55
+# Un ou deux chiffres, avec la lettre O tapée à la place du zéro : 3, 03, O3, 1O.
+NUMERO = r"(?:\d[\dO]?|O\d)"
+SUITE = rf"P?\s?{NUMERO}\b"
 
 
 def lire_fiches(dossier=FICHES):
@@ -47,6 +50,15 @@ def lire_parties(fiche):
         titre, _, corps = bloc.partition("\n")
         parties.append({"titre": titre.strip(), "etapes": re.findall(r"^(?:\d+\.|-) (.+)$", corps, flags=re.M)})
     return parties
+
+
+def numeros_cites(question):
+    """Les fiches nommées dans la question : « P03 », « p3 », « PO3 », « fiche 3 », « fiches 1 et 2 »."""
+    listes = re.findall(rf"\bfiches?\s+(?:n°|no|numéro)?\s*({SUITE}(?:\s*(?:,|et|ou)\s*{SUITE})*)", question, flags=re.I)
+    cites = re.findall(rf"\bP\s?({NUMERO})\b", question, flags=re.I)
+    for liste in listes:
+        cites += re.findall(rf"({NUMERO})\b", liste, flags=re.I)
+    return sorted({f"P{int(re.sub('O', '0', n, flags=re.I)):02d}" for n in cites})
 
 
 def charger_modele():
@@ -86,6 +98,11 @@ class Recherche:
 
     def chercher(self, question, nombre=3, seuil=SEUIL):
         """Les fiches les plus proches, la meilleure d'abord. Liste vide si aucune n'atteint le seuil."""
+        # Un numéro n'a pas de sens à comparer : la fiche nommée est lue directement. Si elle n'existe pas,
+        # la liste est vide, plutôt que de répondre avec une autre fiche.
+        cites = numeros_cites(question)
+        if cites:
+            return [{**self.fiches[numero], "score": 1.0} for numero in cites if numero in self.fiches]
         scores, positions = self.index.search(self._normaliser([CONSIGNE + question]), len(self.numeros))
         trouvees = {}
         for score, position in zip(scores[0], positions[0]):
