@@ -1,0 +1,37 @@
+# P03 : comp3, pression trop haute
+
+> **Fiche fictive**, écrite pour ce projet. Ne pas l'utiliser sur une vraie machine.
+> Les données ne disent pas ce qu'est comp3. Le nom « régulateur de pression » est inventé.
+
+## Quand utiliser cette fiche
+
+- L'alerte désigne comp3.
+- La pression moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
+- L'erreur error4 a souvent été signalée dans les dernières 24 heures.
+
+## Machine en marche
+
+1. Comparer la pression affichée sur la machine à celle de l'alerte. Si elles sont différentes, faire vérifier le capteur.
+
+## Arrêter la machine
+
+1. Prévenir la production et arrêter la machine.
+2. Suivre la fiche P10 (mise en sécurité).
+3. Attendre que la pression soit retombée avant d'ouvrir quoi que ce soit.
+
+## Contrôles, machine arrêtée
+
+1. Chercher un conduit bouché ou écrasé autour du régulateur.
+2. Vérifier que le régulateur s'ouvre et se ferme sans blocage.
+
+## Que décider
+
+- **Un défaut est trouvé sur le régulateur :** remplacer comp3 avant de redémarrer.
+- **Un conduit est bouché :** le déboucher, puis vérifier à nouveau le régulateur.
+- **Aucun défaut :** ne rien remplacer et suivre la fiche P09 (aucun défaut trouvé).
+
+## Après l'intervention
+
+1. Redémarrer la machine et surveiller la pression pendant une heure.
+2. Noter la date, les contrôles faits et la pièce remplacée.
+3. Si une erreur revient après un remplacement, suivre la fiche P11.
