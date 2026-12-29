@@ -64,11 +64,16 @@ def trois_causes(contributions, ligne, reperes, machine_id):
     return causes
 
 
-def expliquer(table, modeles, reglages):
-    """Une explication par pièce en alerte, la probabilité la plus haute d'abord."""
+def calculer_risques(table, modeles, reglages):
+    """Les indices et, pour chaque ligne, une probabilité de panne par pièce."""
     # Une journée peut ne pas contenir tous les types de machine : on remet les colonnes de l'apprentissage.
     indices = preparer_indices(table).reindex(columns=reglages["colonnes"], fill_value=0.0)
-    probas = predire_arbres(modeles, indices)
+    return indices, predire_arbres(modeles, indices)
+
+
+def expliquer(table, modeles, reglages):
+    """Une explication par pièce en alerte, la probabilité la plus haute d'abord."""
+    indices, probas = calculer_risques(table, modeles, reglages)
     alertes = []
     for i, cible in enumerate(PIECES):
         piece, seuil = cible.split("_")[1], reglages["seuils"][cible]
