@@ -8,7 +8,9 @@ import os
 import re
 from datetime import date, datetime
 from html import escape
+from ipaddress import ip_address
 from pathlib import Path
+from uuid import uuid4
 
 import altair as alt
 import httpx
@@ -223,8 +225,15 @@ def montrer_sans_alerte(machine, historique):
 
 
 def visiteur():
-    """L'adresse du visiteur, pour limiter les questions par personne. Google l'ajoute à la fin de cet en-tête."""
-    return (st.context.headers.get("X-Forwarded-For") or "local").split(",")[-1].strip()
+    """L'adresse du visiteur, pour limiter les questions par personne. L'hébergeur l'ajoute à la fin de cet en-tête."""
+    for adresse in reversed((st.context.headers.get("X-Forwarded-For") or "").split(",")):
+        try:
+            if ip_address(adresse.strip()).is_global:
+                return adresse.strip()
+        except ValueError:
+            continue
+    # Sans adresse publique, chaque onglet compte à part : sinon tous les visiteurs partageraient la même limite.
+    return st.session_state.setdefault("visiteur", str(uuid4()))
 
 
 def interroger(titre, jour, chemin, **options):

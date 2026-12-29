@@ -1,13 +1,17 @@
-"""Prépare le dossier demo/, seule source de données de l'image Docker : un extrait de la base et quelques réponses.
+"""Prépare le dossier demo/, seule source de données de l'application en ligne : un extrait de la base et quelques réponses.
 
 L'extrait garde les matins de novembre et décembre 2015, sans les colonnes qui contiennent le futur.
 Les réponses sont de vraies réponses de l'assistant, obtenues d'avance pour économiser le quota gratuit.
 
 Usage, depuis la racine du projet : python -m src.api.preparer_demo
+Avec --vers DOSSIER, copie aussi dans ce dossier l'application prête à mettre en ligne. Ce dossier contient des données
+et les modèles : il doit rester dans un dépôt privé.
 """
 
+import argparse
 import shutil
 from datetime import date
+from pathlib import Path
 
 import duckdb
 
@@ -48,6 +52,24 @@ def extraire(source=BASE, cible=DOSSIER / "demo.duckdb"):
                 for t in ("entrainement", "variables", "errors")}
 
 
+# Tout ce qui part en ligne, et rien d'autre : ni la clé, ni la base complète.
+PAQUET = ["app/*.py", "app/*.css", ".streamlit/config.toml", "docs/procedures/*.md", "src/**/*.py", "modeles/*.json",
+          "demo/demo.duckdb", "index_fiches/*"]
+
+
+def assembler(cible, racine=RACINE):
+    """Copie l'application dans un dossier à part, avec les bibliothèques de l'image Docker."""
+    for motif in PAQUET:
+        for origine in Path(racine).glob(motif):
+            copie = Path(cible) / origine.relative_to(racine)
+            copie.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(origine, copie)
+    shutil.copy2(Path(racine) / "requirements-docker.txt", Path(cible) / "requirements.txt")
+    reponses = Path(racine) / "demo" / "cache_reponses"
+    if reponses.exists():
+        shutil.copytree(reponses, Path(cible) / "cache_reponses", dirs_exist_ok=True)
+
+
 def preparer_reponses(cache=DOSSIER / "cache_reponses"):
     """Pose d'avance les questions les plus probables et copie les réponses, une par fichier."""
     cache.mkdir(parents=True, exist_ok=True)
@@ -70,7 +92,13 @@ def preparer_reponses(cache=DOSSIER / "cache_reponses"):
 
 
 if __name__ == "__main__":
+    options = argparse.ArgumentParser()
+    options.add_argument("--vers", type=Path, help="dossier où copier l'application prête à mettre en ligne")
+    vers = options.parse_args().vers
     for table, lignes in extraire().items():
         print(f"{table:<13} {lignes:>7} lignes")
     print(f"{(DOSSIER / 'demo.duckdb').stat().st_size / 2**20:.1f} Mo")
     print("Réponses préparées : {} sur {}".format(*preparer_reponses()))
+    if vers:
+        assembler(vers)
+        print(f"Application copiée dans {vers.resolve()}")

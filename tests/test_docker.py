@@ -6,7 +6,7 @@ from pathlib import Path
 
 import duckdb
 
-from src.api.preparer_demo import extraire
+from src.api.preparer_demo import assembler, extraire
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -51,3 +51,14 @@ def test_l_extrait_ne_contient_pas_les_pannes(tmp_path):
         # Sept jours de courbe avant le premier matin, et rien après le dernier.
         assert connexion.execute("SELECT min(date_heure)::VARCHAR, max(date_heure)::VARCHAR FROM variables").fetchone() == (
             "2015-10-25 06:00:00", "2015-12-31 06:00:00")
+
+
+def test_le_paquet_en_ligne_ne_contient_ni_cle_ni_base_complete(tmp_path):
+    projet, paquet = tmp_path / "projet", tmp_path / "paquet"
+    for nom in (".env", "data/maintenance.duckdb", "data/PdM_errors.csv", "app/en_ligne.py", "src/api/main.py",
+                "demo/demo.duckdb", "requirements-docker.txt", "mlflow.db"):
+        (projet / nom).parent.mkdir(parents=True, exist_ok=True)
+        (projet / nom).write_text("x")
+    assembler(paquet, projet)
+    assert sorted(f.relative_to(paquet).as_posix() for f in paquet.rglob("*") if f.is_file()) == [
+        "app/en_ligne.py", "demo/demo.duckdb", "requirements.txt", "src/api/main.py"]

@@ -151,3 +151,23 @@ def test_sans_assistant_l_ecran_reste_utile(monkeypatch):
     assert not ecran.exception
     assert "Limite de 8 questions" in ecran.error[0].value and "procédures" in ecran.info[0].value
     assert "Comparer la pression." in html(ecran)
+
+
+@pytest.mark.parametrize("entete, attendu", [
+    ("1.1.1.1, 8.8.8.8", "8.8.8.8"),  # la première valeur peut être écrite par le visiteur lui-même
+    ("8.8.8.8, 10.0.0.3", "8.8.8.8"),  # adresse interne de l'hébergeur
+])
+def test_le_visiteur_est_reconnu_par_son_adresse(monkeypatch, entete, attendu):
+    monkeypatch.setattr("streamlit.runtime.context.ContextProxy.headers", {"X-Forwarded-For": entete})
+    recus = []
+    ecran, _ = lancer(monkeypatch, None)
+    requete = httpx.request
+
+    def noter(methode, adresse, **options):
+        if methode == "POST":
+            recus.append(options["headers"]["X-Visiteur"])
+            return httpx.Response(429, json={"detail": "limite"})
+        return requete(methode, adresse, **options)
+    monkeypatch.setattr(httpx, "request", noter)
+    bouton(ecran, "Expliquer cette alerte").click().run()
+    assert recus == [attendu]
