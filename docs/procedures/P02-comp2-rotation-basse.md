@@ -1,13 +1,13 @@
-# P02 : comp2, vitesse de rotation trop basse
+# P02 : courroie d'entraînement, vitesse de rotation trop basse
 
 > **Fiche fictive**, écrite pour ce projet. Ne pas l'utiliser sur une vraie machine.
-> Les données ne disent pas ce qu'est comp2. Le nom « courroie d'entraînement » est inventé.
+> Les données ne donnent pas le nom de cette pièce : « courroie d'entraînement » est inventé.
 
 ## Quand utiliser cette fiche
 
-- L'alerte désigne comp2.
+- L'alerte désigne la courroie d'entraînement.
 - La vitesse de rotation moyenne est en dessous de la plage habituelle indiquée dans l'alerte.
-- Les erreurs error2 et error3 ont souvent été signalées dans les dernières 24 heures.
+- Les codes d'erreur 2 et 3 ont été signalés dans les dernières 24 heures.
 
 ## Machine en marche
 
@@ -26,7 +26,7 @@
 
 ## Que décider
 
-- **Un défaut est trouvé sur la courroie :** remplacer comp2 avant de redémarrer.
+- **Un défaut est trouvé sur la courroie :** remplacer la courroie d'entraînement avant de redémarrer.
 - **Un blocage freine la rotation :** le retirer, puis vérifier à nouveau la courroie.
 - **Aucun défaut :** ne rien remplacer et suivre la fiche P09 (aucun défaut trouvé).
 

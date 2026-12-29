@@ -43,7 +43,7 @@ def test_le_detail_donne_la_piece_et_les_causes(client):
 def test_l_agent_recoit_les_causes_fortes_de_l_alerte(client):
     reponse = client.post("/machines/23/explication", params=JOUR).json()
     assert reponse["fiches"] == ["P03"]
-    assert "comp3" in reponse["question"] and "Pression trop élevée : 120 en moyenne" in reponse["question"]
+    assert "régulateur de pression" in reponse["question"] and "Pression trop élevée : 120 en moyenne" in reponse["question"]
     # P10 existe et peut être lue ; P99 n'existe pas.
     assert reponse["a_suivre"] == ["P10"]
     assert "14 ans" not in reponse["question"]

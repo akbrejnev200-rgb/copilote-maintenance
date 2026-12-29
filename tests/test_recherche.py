@@ -18,6 +18,11 @@ def test_chaque_fiche_est_marquee_fictive():
     assert all("**Fiche fictive**" in fiche["texte"] for fiche in fiches.values())
 
 
+def test_les_fiches_parlent_le_langage_du_controleur():
+    import re
+    assert not [n for n, fiche in lire_fiches(FICHES).items() if re.search(r"comp\d|error\d", fiche["texte"])]
+
+
 def test_les_fiches_citees_existent():
     import re
     fiches = lire_fiches(FICHES)

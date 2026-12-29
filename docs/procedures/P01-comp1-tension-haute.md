@@ -1,13 +1,13 @@
-# P01 : comp1, tension trop haute
+# P01 : bloc d'alimentation, tension trop haute
 
 > **Fiche fictive**, écrite pour ce projet. Ne pas l'utiliser sur une vraie machine.
-> Les données ne disent pas ce qu'est comp1. Le nom « bloc d'alimentation » est inventé.
+> Les données ne donnent pas le nom de cette pièce : « bloc d'alimentation » est inventé.
 
 ## Quand utiliser cette fiche
 
-- L'alerte désigne comp1.
+- L'alerte désigne le bloc d'alimentation.
 - La tension moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
-- L'erreur error1 a souvent été signalée dans les dernières 24 heures.
+- Le code d'erreur 1 a été signalé dans les dernières 24 heures.
 
 ## Machine en marche
 
@@ -26,7 +26,7 @@
 
 ## Que décider
 
-- **Un défaut est trouvé sur le bloc d'alimentation :** remplacer comp1 avant de redémarrer.
+- **Un défaut est trouvé sur le bloc d'alimentation :** remplacer le bloc d'alimentation avant de redémarrer.
 - **Un câble est desserré ou abîmé :** le remettre en état, puis vérifier à nouveau le bloc.
 - **Aucun défaut :** ne rien remplacer et suivre la fiche P09 (aucun défaut trouvé).
 

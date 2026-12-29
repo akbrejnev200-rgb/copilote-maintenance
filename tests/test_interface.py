@@ -13,7 +13,7 @@ ALERTE = {"piece": "comp3", "nom": "régulateur de pression", "probabilite": 0.9
 MACHINES = [{"machine_id": 23, "en_alerte": True, "risque": 0.999, "piece": "comp3", "alertes": [ALERTE],
              "fiches": ["P03"]},
             {"machine_id": 7, "en_alerte": False, "risque": 0.6, "piece": "comp2", "alertes": [], "fiches": []}]
-FICHE = {"numero": "P03", "titre": "comp3, pression trop haute", "texte": "**Fiche fictive**",
+FICHE = {"numero": "P03", "titre": "régulateur de pression, pression trop haute", "texte": "**Fiche fictive**",
          "parties": [{"titre": "Machine en marche", "etapes": ["Comparer la pression."]},
                      {"titre": "Que faire", "etapes": ["**Arrêter** une seule fois."]}]}
 POINTS = [{"date_heure": f"2015-11-{jour:02d}T06:00:00", "valeur": 100.0 if jour < 15 else 120.0} for jour in range(8, 16)]

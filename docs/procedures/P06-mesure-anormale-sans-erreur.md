@@ -15,7 +15,7 @@
 
 - **Les deux mesures sont différentes :** faire vérifier le capteur.
 - **Les deux mesures sont proches :** le capteur dit vrai. Suivre la fiche de la pièce concernée :
-  - tension trop haute : P01 (comp1) ;
-  - rotation trop basse : P02 (comp2) ;
-  - pression trop haute : P03 (comp3) ;
-  - vibration trop haute : P04 (comp4).
+  - tension trop haute : P01 (bloc d'alimentation) ;
+  - rotation trop basse : P02 (courroie d'entraînement) ;
+  - pression trop haute : P03 (régulateur de pression) ;
+  - vibration trop haute : P04 (roulement).

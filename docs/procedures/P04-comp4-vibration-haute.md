@@ -1,13 +1,13 @@
-# P04 : comp4, vibration trop haute
+# P04 : roulement, vibration trop haute
 
 > **Fiche fictive**, écrite pour ce projet. Ne pas l'utiliser sur une vraie machine.
-> Les données ne disent pas ce qu'est comp4. Le nom « roulement » est inventé.
+> Les données ne donnent pas le nom de cette pièce : « roulement » est inventé.
 
 ## Quand utiliser cette fiche
 
-- L'alerte désigne comp4.
+- L'alerte désigne le roulement.
 - La vibration moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
-- L'erreur error5 a souvent été signalée dans les dernières 24 heures.
+- Le code d'erreur 5 a été signalé dans les dernières 24 heures.
 
 ## Machine en marche
 
@@ -26,7 +26,7 @@
 
 ## Que décider
 
-- **Un défaut est trouvé sur le roulement :** remplacer comp4 avant de redémarrer.
+- **Un défaut est trouvé sur le roulement :** remplacer le roulement avant de redémarrer.
 - **Une fixation est desserrée :** la resserrer, puis vérifier à nouveau le roulement.
 - **Aucun défaut :** ne rien remplacer et suivre la fiche P09 (aucun défaut trouvé).
 

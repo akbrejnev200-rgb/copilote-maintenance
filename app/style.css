@@ -29,6 +29,9 @@ h2.titre { font-size: 1rem; font-weight: 600; margin: 0; padding: 0; }
 .machine p, .constate { color: #C3CDD0; margin: 0.3rem 0 0; font-size: 1rem; }
 .piece { font-size: 1rem; font-weight: 600; margin: 0.6rem 0 0; padding: 0; }
 
+/* Une fiche ouverte reste au gabarit du reste de l'écran. */
+[class*="st-key-fiche-"] h2 { font-size: 1rem; font-weight: 600; padding: 0.6rem 0 0.3rem; }
+
 /* La procédure est fermée par défaut : son titre doit se voir, il annonce les consignes de sécurité. */
 .st-key-procedure details { border: 1px solid #7E8F96; background: #273136; }
 .st-key-procedure summary { padding: 0.9rem 1rem; }

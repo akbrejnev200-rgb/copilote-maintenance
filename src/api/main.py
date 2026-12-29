@@ -130,7 +130,7 @@ def question_alerte(alertes):
     lignes = []
     for alerte in alertes:
         causes = " ; ".join(f"{c['titre']} : {c['detail']}" for c in alerte["causes"] if not c["secondaire"])
-        lignes.append(f"Alerte sur {alerte['piece']}, {alerte['nom']}. {causes}.")
+        lignes.append(f"Alerte sur cette pièce : {alerte['nom']}. {causes}.")
     if len(alertes) > 1:
         # Comme dans la fiche P07 : on ne peut plus comparer une vitesse une fois la machine arrêtée.
         lignes.append("Place toutes les comparaisons de mesures avant l'arrêt de la machine, "

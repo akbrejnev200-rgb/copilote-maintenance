@@ -8,7 +8,7 @@ import pytest
 from src.agent.agent import REFUS, construire
 from src.agent.modele import ErreurModele, demander
 
-P03 = {"numero": "P03", "titre": "comp3, pression trop haute", "texte": "texte de la fiche"}
+P03 = {"numero": "P03", "titre": "régulateur de pression, pression trop haute", "texte": "texte de la fiche"}
 
 
 class FausseRecherche:
@@ -26,7 +26,7 @@ def lancer(fiches, brouillon):
 def test_la_reponse_cite_sa_fiche():
     etat = lancer([P03], '```json\n{"fiches": ["P03"], "reponse": "Arrêter la machine."}\n```')
     assert etat["citees"] == ["P03"]
-    assert "P03 (comp3, pression trop haute)" in etat["reponse"]
+    assert "P03 (régulateur de pression, pression trop haute)" in etat["reponse"]
 
 
 def test_sans_fiche_le_modele_n_est_pas_appele():
@@ -45,13 +45,6 @@ def test_sans_fiche_le_modele_n_est_pas_appele():
 ])
 def test_refus_si_la_citation_ne_tient_pas(brouillon):
     assert lancer([P03], brouillon)["reponse"] == REFUS
-
-
-@pytest.mark.parametrize("question, precisee", [("quand utiliser la fiche PO3", True), ("La pression est trop haute", False)])
-def test_la_precision_est_reservee_aux_fiches_nommees(question, precisee):
-    recus = []
-    construire(FausseRecherche([P03]), lambda messages: recus.append(messages) or "").invoke({"question": question})
-    assert ("PRÉCISION" in recus[0][1]["content"]) == precisee
 
 
 @pytest.fixture

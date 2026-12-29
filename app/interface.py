@@ -180,6 +180,12 @@ def montrer_alerte(machine, historique, jour):
     montrer_procedure(machine, alertes)
 
 
+def montrer_texte(fiche, origine):
+    """Le texte défile dans son cadre : le numéro et la pièce, au-dessus, restent toujours visibles."""
+    with st.container(height=420, border=False, key=f"fiche-{origine}-{fiche['numero']}"):
+        st.markdown(re.sub(r"^# .+\n", "", fiche["texte"]))
+
+
 def montrer_procedure(machine, alertes):
     """Fermée par défaut pour alléger l'écran : son titre annonce donc qu'elle contient la mise en sécurité."""
     fiches = [f for f in (appeler("GET", f"/fiches/{numero}") for numero in machine["fiches"]) if f]
@@ -198,8 +204,10 @@ def montrer_procedure(machine, alertes):
                                    "Contrôles, machine arrêtée": "Contrôler"})
         with st.container(horizontal=True):
             for fiche in fiches:
-                with st.popover(f"Fiche {fiche['numero']} complète"):
-                    st.markdown(fiche["texte"])
+                intitule = f"Fiche {fiche['numero']} : {fiche['titre']}"
+                with st.popover(intitule):
+                    st.html(f'<h2 class="titre">{escape(intitule)}</h2>')
+                    montrer_texte(fiche, "machine")
 
 
 def montrer_sans_alerte(machine, historique):
@@ -255,7 +263,7 @@ def montrer_reponse(resultat):
         fiche = appeler("GET", f"/fiches/{numero}")
         if fiche:
             with st.expander(f"Fiche {numero} : {fiche['titre']}"):
-                st.markdown(fiche["texte"])
+                montrer_texte(fiche, "assistant")
 
 
 st.set_page_config(page_title="Copilote de maintenance", layout="wide")
