@@ -36,7 +36,8 @@ def demander(messages, modele=None, cache=CACHE, envoyer=httpx.post):
     except httpx.HTTPError as erreur:
         raise ErreurModele(f"OpenRouter ne répond pas ({type(erreur).__name__}).") from None
     if reponse.status_code != 200:
-        raisons = {401: "clé refusée", 402: "crédit insuffisant", 429: "limite de demandes gratuites atteinte"}
+        raisons = {401: "clé refusée", 402: "crédit insuffisant",
+                   429: "limite de demandes atteinte ou modèle gratuit saturé, réessayer plus tard"}
         raise ErreurModele(f"OpenRouter a refusé la demande : {raisons.get(reponse.status_code, reponse.status_code)}.")
     choix = reponse.json().get("choices") or [{}]
     texte = (choix[0].get("message") or {}).get("content")
