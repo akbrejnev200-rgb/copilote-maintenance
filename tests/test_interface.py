@@ -24,14 +24,18 @@ def lancer(monkeypatch, agent):
     return AppTest.from_file("../app/interface.py", default_timeout=30).run(), appels
 
 
+def html(ecran):
+    return "".join(bloc.proto.body for bloc in ecran.get("html"))
+
+
 def test_l_alerte_s_affiche_sans_appeler_l_agent(monkeypatch):
     ecran, appels = lancer(monkeypatch, None)
     assert not ecran.exception
-    assert list(ecran.dataframe[0].value["Machine"]) == [23, 7]
-    assert "comp3" in ecran.error[0].value
-    assert "Prédiction du modèle" in ecran.subheader[0].value
-    assert ecran.metric[0].value == "> 99 %"
-    assert any("Pression : 120,0" in texte.value for texte in ecran.markdown)
+    assert list(ecran.dataframe[0].value["Machine"]) == ["23", "7"]
+    assert "1 machine à contrôler en priorité" in html(ecran)
+    assert "Prédiction du modèle pour les 24 heures" in html(ecran)
+    assert "pièce menacée : comp3" in html(ecran) and "&gt; 99 %" in html(ecran)
+    assert "<td>Pression</td><td>120,0</td>" in html(ecran)
     assert not [a for a in appels if a[0] == "POST"]
 
 
@@ -59,3 +63,11 @@ def test_un_refus_est_affiche_comme_tel(monkeypatch):
     ecran.text_input[0].set_value("La machine surchauffe ?")
     ecran.button[1].click().run()
     assert ecran.warning[0].value == "Aucune fiche."
+
+
+def test_une_journee_sans_alerte(monkeypatch):
+    monkeypatch.setitem(MACHINES[0], "en_alerte", False)
+    monkeypatch.setitem(MACHINES[0], "alertes", [])
+    ecran, _ = lancer(monkeypatch, None)
+    assert not ecran.exception
+    assert "Aucune machine en alerte" in html(ecran)

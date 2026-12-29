@@ -1,0 +1,48 @@
+/* Complète le thème de .streamlit/config.toml. Les classes st-key-* viennent du paramètre key des conteneurs. */
+header[data-testid="stHeader"] { display: none; }
+.block-container { max-width: 1440px; padding: 0 2rem 2.5rem; }
+
+/* L'ombre prolonge le bandeau sur toute la largeur de la fenêtre. */
+.st-key-bandeau { background: #16232B; padding: 0.8rem 0; box-shadow: 0 0 0 100vmax #16232B; clip-path: inset(0 -100vmax); }
+.st-key-bandeau p, .st-key-bandeau .produit { color: #FFFFFF; }
+.produit { font-size: 1.15rem; font-weight: 600; }
+.produit span { display: block; font-size: 0.85rem; font-weight: 400; color: #B4C1C8; }
+
+.constat { padding-top: 0.6rem; }
+.constat h1 { font-size: 1.9rem; font-weight: 600; line-height: 1.2; margin: 0; padding: 0; }
+.constat p { color: #4C5D67; margin: 0.35rem 0 0; }
+
+.chiffres { display: flex; flex-wrap: wrap; border: 1px solid #D3DADE; border-radius: 4px; background: #FFFFFF; }
+.chiffres div { flex: 1 1 8rem; padding: 0.7rem 1.1rem; border-right: 1px solid #D3DADE; }
+.chiffres div:last-child { border-right: 0; }
+.chiffres span { display: block; font-size: 0.85rem; color: #4C5D67; }
+.chiffres strong { font-size: 1.45rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chiffres .alerte strong { color: #B3261E; }
+
+.st-key-detail, .st-key-assistant { background: #FFFFFF; }
+.entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.entete h2, .titre { font-size: 1.45rem; font-weight: 600; margin: 0; padding: 0; }
+.titre { font-size: 1.15rem; }
+.entete p { margin: 0.25rem 0 0; color: #4C5D67; }
+.entete p.alerte { color: #B3261E; font-weight: 600; }
+.risque { text-align: right; }
+.risque strong { display: block; font-size: 2rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.risque span { font-size: 0.85rem; color: #4C5D67; }
+.risque.alerte strong { color: #B3261E; }
+
+.causes { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
+.causes caption { text-align: left; font-weight: 600; padding: 0.4rem 0; color: #16232B; caption-side: top; }
+.causes th { text-align: left; font-size: 0.85rem; font-weight: 400; color: #4C5D67; }
+.causes th, .causes td { padding: 0.5rem 0.75rem 0.5rem 0; border: 0; border-bottom: 1px solid #E3E8EA; vertical-align: top; }
+.causes td:first-child { font-weight: 600; width: 24%; }
+.causes td:last-child, .causes th:last-child { width: 7.5rem; padding-right: 0; font-variant-numeric: tabular-nums; }
+.barre { height: 4px; background: #E3E8EA; margin-top: 0.35rem; }
+.barre i { display: block; height: 4px; background: #4C5D67; }
+.note { font-size: 0.85rem; color: #4C5D67; margin: 0; }
+.causes + .note { margin-top: 0.75rem; }
+
+@media (max-width: 640px) {
+  .block-container { padding: 0 1rem 2rem; }
+  .entete { flex-direction: column; }
+  .risque { text-align: left; }
+}
