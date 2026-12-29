@@ -4,6 +4,7 @@ Usage, depuis la racine du projet : python -m uvicorn src.api.main:app
 Documentation : http://127.0.0.1:8000/docs
 """
 
+import re
 from datetime import date
 from typing import Annotated
 
@@ -21,15 +22,24 @@ app = FastAPI(title="Copilote de maintenance prédictive",
               description="Données simulées (Microsoft Azure, 2015) et fiches de procédure fictives.")
 
 
+class Mesure(BaseModel):
+    valeur: float
+    bas: float
+    haut: float
+
+
 class Cause(BaseModel):
     indice: str
     part: float
     secondaire: bool
-    phrase: str
+    titre: str
+    detail: str
+    mesure: Mesure | None  # seulement pour un capteur
 
 
 class Alerte(BaseModel):
     piece: str
+    nom: str
     probabilite: float
     seuil: float
     causes: list[Cause]
@@ -51,6 +61,7 @@ class Reponse(BaseModel):
     question: str
     reponse: str
     fiches: list[str]
+    a_suivre: list[str]  # autres fiches auxquelles la réponse renvoie, comme la mise en sécurité
 
 
 def verifier_jour(jour):
@@ -82,15 +93,24 @@ def trouver(machine_id, machines):
 
 def demander_agent(question):
     try:
-        return {"question": question, **repondre(question)}
+        resultat = repondre(question)
     except ErreurModele as erreur:
         raise HTTPException(503, str(erreur)) from None
+    nommees = sorted(set(re.findall(r"\bP\d{2}\b", resultat["reponse"])) & set(lire_fiches()))
+    return {"question": question, **resultat, "a_suivre": [n for n in nommees if n not in resultat["fiches"]]}
 
 
 def question_alerte(alertes):
     """Transforme l'alerte en question : l'agent reçoit les causes calculées, il ne les devine pas."""
-    lignes = [f"Alerte sur {a['piece']}. {' ; '.join(c['phrase'] for c in a['causes'] if not c['secondaire'])}."
-              for a in alertes]
+    lignes = []
+    for alerte in alertes:
+        causes = " ; ".join(f"{c['titre']} : {c['detail']}" for c in alerte["causes"] if not c["secondaire"])
+        lignes.append(f"Alerte sur {alerte['piece']}, {alerte['nom']}. {causes}.")
+    if len(alertes) > 1:
+        # Comme dans la fiche P07 : on ne peut plus comparer une vitesse une fois la machine arrêtée.
+        lignes.append("Place toutes les comparaisons de mesures avant l'arrêt de la machine, "
+                      "et n'écris qu'une fois les étapes communes aux deux fiches. N'oublie aucune consigne, "
+                      "y compris faire vérifier le capteur si les mesures sont différentes.")
     return "\n".join([*lignes, "Pourquoi cette alerte, en une phrase simple, et que faut-il faire ?"])
 
 

@@ -16,6 +16,9 @@ from src.models.enregistrer import lire
 from src.models.entrainer import PIECES, predire_arbres, preparer_indices
 
 CAPTEURS = {"volt": "Tension", "rotate": "Vitesse de rotation", "pressure": "Pression", "vibration": "Vibration"}
+# Les données ne disent pas ce que sont les pièces : ces noms sont inventés, comme dans les fiches.
+NOMS_PIECES = {"comp1": "bloc d'alimentation", "comp2": "courroie d'entraînement",
+               "comp3": "régulateur de pression", "comp4": "roulement"}
 # Sous 10 % de tout ce qui fait monter le risque, une cause est annoncée comme secondaire.
 PART_SECONDAIRE = 0.10
 
@@ -25,26 +28,33 @@ def famille(colonne):
     return "modele" if colonne.startswith("modele_") else colonne.split("_")[0]
 
 
-def nombre(valeur):
-    return f"{valeur:.1f}".replace(".", ",")
+def arrondir(valeur, bas, haut):
+    """Les trois nombres sans décimale, sauf si l'arrondi cachait que la valeur sort de la normale."""
+    nombres = (valeur, bas, haut)
+    entiers = [round(n) for n in nombres]
+    hors_normale = not bas <= valeur <= haut
+    if hors_normale and entiers[1] <= entiers[0] <= entiers[2]:
+        return [f"{n:.1f}".replace(".", ",") for n in nombres]
+    return [str(n) for n in entiers]
 
 
 def rediger(colonne, ligne, reperes, machine_id):
-    """Une cause en une phrase : la valeur mesurée, puis le repère normal."""
+    """Une cause dans les mots de l'atelier : un titre court, puis la mesure et la normale."""
     valeur, repere = ligne[colonne], reperes[colonne]
     if colonne.startswith("modele_"):
         nom = next(c for c in ligne.index if c.startswith("modele_") and ligne[c] == 1)
         # Type 1 et non « model1 » : le mot modèle se confondrait avec le modèle XGBoost.
-        return f"Type de machine : la machine {machine_id} est de type {nom.removeprefix('modele_model')}"
+        return "Type de machine", f"la machine {machine_id} est de type {nom.removeprefix('modele_model')}"
     if colonne == "age_machine_annees":
-        return f"Âge de la machine : {valeur:.0f} ans (la moitié des machines ont {repere['median']:.0f} ans ou moins)"
+        return "Âge de la machine", f"{valeur:.0f} ans (la moitié des machines ont {repere['median']:.0f} ans ou moins)"
     if colonne.startswith("error"):
-        return f"Erreur {famille(colonne)} : signalée {valeur:.0f} fois dans les dernières 24 h (d'habitude : {repere['median']:.0f})"
+        habitude = f"{repere['median']:.0f} fois" if repere["median"] else "jamais"
+        return (f"Code d'erreur {famille(colonne).removeprefix('error')}",
+                f"signalé {valeur:.0f} fois dans les dernières 24 h (d'habitude : {habitude})")
     capteur, heures = CAPTEURS[famille(colonne)], colonne.split("_")[-1].removesuffix("h")
-    position = ("au-dessus de" if valeur > repere["haut"] else
-                "en dessous de" if valeur < repere["bas"] else "dans")
-    return (f"{capteur} : {nombre(valeur)} en moyenne sur {heures} h, {position} la plage habituelle "
-            f"({nombre(repere['bas'])} à {nombre(repere['haut'])})")
+    etat = ("trop élevée" if valeur > repere["haut"] else "trop basse" if valeur < repere["bas"] else "normale")
+    mesure, bas, haut = arrondir(valeur, repere["bas"], repere["haut"])
+    return f"{capteur} {etat}", f"{mesure} en moyenne sur {heures} h, la normale va de {bas} à {haut}"
 
 
 def trois_causes(contributions, ligne, reperes, machine_id):
@@ -58,9 +68,15 @@ def trois_causes(contributions, ligne, reperes, machine_id):
     causes = []
     for nom, poids in hausses.head(3).items():
         colonnes = contributions[[c for c in contributions.index if famille(c) == nom]]
-        part = poids / hausses.sum()
-        causes.append({"indice": nom, "part": float(part), "secondaire": bool(part < PART_SECONDAIRE),
-                       "phrase": rediger(colonnes.idxmax(), ligne, reperes, machine_id)})
+        part, colonne = poids / hausses.sum(), colonnes.idxmax()
+        titre, detail = rediger(colonne, ligne, reperes, machine_id)
+        cause = {"indice": nom, "part": float(part), "secondaire": bool(part < PART_SECONDAIRE),
+                 "titre": titre, "detail": detail, "mesure": None}
+        if nom in CAPTEURS:
+            # Les nombres de la phrase, pour dessiner la mesure à côté de la normale.
+            cause["mesure"] = {"valeur": float(ligne[colonne]), "bas": reperes[colonne]["bas"],
+                               "haut": reperes[colonne]["haut"]}
+        causes.append(cause)
     return causes
 
 
@@ -87,7 +103,7 @@ def expliquer(table, modeles, reglages):
             machine_id = int(table.machine_id[position])
             alertes.append({
                 "machine_id": machine_id, "date_heure": table.date_heure[position],
-                "piece": piece, "probabilite": float(proba), "seuil": seuil,
+                "piece": piece, "nom": NOMS_PIECES[piece], "probabilite": float(proba), "seuil": seuil,
                 "causes": trois_causes(valeurs.loc[position], lignes.loc[position], reglages["reperes"], machine_id),
             })
     return sorted(alertes, key=lambda a: -a["probabilite"])
@@ -95,10 +111,10 @@ def expliquer(table, modeles, reglages):
 
 def afficher(alerte):
     print(f"\nMachine {alerte['machine_id']} : risque de panne dans les 24 h")
-    print(f"Pièce qui risque de tomber en panne : {alerte['piece']}")
+    print(f"Pièce qui risque de tomber en panne : {alerte['nom']} ({alerte['piece']})")
     print("Pourquoi cette alerte :")
     for rang, cause in enumerate(alerte["causes"], 1):
-        print(f"  {rang}. {cause['phrase']}{' [indice secondaire]' if cause['secondaire'] else ''}")
+        print(f"  {rang}. {cause['titre']} : {cause['detail']}{' [indice secondaire]' if cause['secondaire'] else ''}")
 
 
 if __name__ == "__main__":

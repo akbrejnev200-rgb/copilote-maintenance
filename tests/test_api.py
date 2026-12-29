@@ -11,9 +11,11 @@ from src.agent.modele import ErreurModele
 from src.api.risques import classer
 
 JOUR = {"jour": "2015-11-15"}
-CAUSES = [{"indice": "pressure", "part": 0.9, "secondaire": False, "phrase": "Pression : 120,0"},
-          {"indice": "age", "part": 0.05, "secondaire": True, "phrase": "Âge de la machine : 14 ans"}]
-ALERTE = {"machine_id": 23, "piece": "comp3", "probabilite": 0.4, "seuil": 0.1, "causes": CAUSES}
+CAUSES = [{"indice": "pressure", "part": 0.9, "secondaire": False, "titre": "Pression trop élevée",
+           "detail": "120 en moyenne", "mesure": {"valeur": 120.0, "bas": 97.0, "haut": 105.0}},
+          {"indice": "age", "part": 0.05, "secondaire": True, "titre": "Âge de la machine", "detail": "14 ans",
+           "mesure": None}]
+ALERTE = {"machine_id": 23, "piece": "comp3", "nom": "régulateur de pression", "probabilite": 0.4, "seuil": 0.1, "causes": CAUSES}
 
 
 @pytest.fixture
@@ -22,7 +24,7 @@ def client(monkeypatch):
     probas = np.array([[0.0, 0.6, 0.0, 0.0], [0.0, 0.0, 0.4, 0.0], [0.1, 0.0, 0.0, 0.0]])
     machines = classer(pd.DataFrame({"machine_id": [7, 23, 50]}), probas, [ALERTE])
     monkeypatch.setattr(api, "machines_du", lambda jour: machines)
-    monkeypatch.setattr(api, "repondre", lambda question: {"reponse": "Arrêter la machine.", "fiches": ["P03"]})
+    monkeypatch.setattr(api, "repondre", lambda question: {"reponse": "Suivre P10, puis P99.", "fiches": ["P03"]})
     return TestClient(api.app)
 
 
@@ -41,8 +43,15 @@ def test_le_detail_donne_la_piece_et_les_causes(client):
 def test_l_agent_recoit_les_causes_fortes_de_l_alerte(client):
     reponse = client.post("/machines/23/explication", params=JOUR).json()
     assert reponse["fiches"] == ["P03"]
-    assert "comp3" in reponse["question"] and "Pression : 120,0" in reponse["question"]
+    assert "comp3" in reponse["question"] and "Pression trop élevée : 120 en moyenne" in reponse["question"]
+    # P10 existe et peut être lue ; P99 n'existe pas.
+    assert reponse["a_suivre"] == ["P10"]
     assert "14 ans" not in reponse["question"]
+
+
+def test_deux_pieces_les_mesures_se_comparent_avant_l_arret():
+    assert "avant l'arrêt" not in api.question_alerte([ALERTE])
+    assert "avant l'arrêt" in api.question_alerte([ALERTE, ALERTE])
 
 
 def test_sans_alerte_l_agent_n_est_pas_appele(client):

@@ -120,7 +120,7 @@ Puis l'interface dans un second terminal. Elle s'ouvre dans le navigateur, à l'
 .\.venv\Scripts\python.exe -m streamlit run app/interface.py
 ```
 
-Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décrites sur http://127.0.0.1:8000/docs. Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'agent peut mettre plus d'une minute à répondre, car le modèle de langage est gratuit.
+Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décrites sur http://127.0.0.1:8000/docs. Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'agent met souvent une minute à répondre, parfois trois, car le modèle de langage est gratuit.
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 

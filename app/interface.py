@@ -5,7 +5,7 @@ Les couleurs sont dans .streamlit/config.toml, la mise en page dans app/style.cs
 """
 
 import os
-from collections import Counter
+import re
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -15,9 +15,8 @@ import pandas as pd
 import streamlit as st
 
 API = os.environ.get("API_URL", "http://127.0.0.1:8000")
-# L'agent peut mettre jusqu'à 90 s à répondre : l'écran attend un peu plus longtemps que lui.
-ATTENTE = 120
-PIECES = ["comp1", "comp2", "comp3", "comp4"]
+# Avec deux pièces en alerte, l'assistant a déjà mis trois minutes à répondre.
+ATTENTE = 300
 MOIS = {11: "novembre", 12: "décembre"}
 
 
@@ -42,7 +41,7 @@ def appeler(methode, chemin, **options):
 
 
 def pourcent(valeur):
-    """99,97 % ne doit pas s'afficher « 100 % » : le modèle n'est jamais certain."""
+    """99,97 % ne doit pas s'afficher « 100 % » : une panne annoncée n'est jamais certaine."""
     return "> 99 %" if valeur > 0.99 else "< 1 %" if valeur < 0.01 else f"{valeur:.0%}".replace("%", " %")
 
 
@@ -50,131 +49,154 @@ def date_longue(jour):
     return f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month]} {jour.year}"
 
 
-def montrer_constat(machines, jour):
-    """La réponse à la question du matin, puis le nombre d'alertes par pièce."""
-    nombre = sum(m["en_alerte"] for m in machines)
-    titre = ("Aucune machine en alerte" if not nombre else
-             f"{nombre} machine{'s' if nombre > 1 else ''} à contrôler en priorité")
+def montrer_constat(machines, alertes, jour):
+    """La réponse à la question du matin."""
+    nombre = len(alertes)
+    if nombre:
+        titre = f"{nombre} machine{'s' if nombre > 1 else ''} à contrôler aujourd'hui"
+        suite = (f"{'Elles risquent' if nombre > 1 else 'Elle risque'} de tomber en panne dans les 24 heures. "
+                 f"Pas d'alerte sur les {len(machines) - nombre} autres.")
+    else:
+        titre, suite = "Aucune machine à contrôler en priorité", f"Pas d'alerte sur les {len(machines)} machines."
     st.html(f"""<div class="constat"><h1>{titre}</h1>
-        <p>Prédiction du modèle pour les 24 heures à venir, calculée avec les relevés du {date_longue(jour)} à 6 h.</p>
-        </div>""")
-    par_piece = Counter(a["piece"] for m in machines for a in m["alertes"])
-    cases = [("Machines suivies", len(machines), False), ("Machines en alerte", nombre, nombre > 0)]
-    cases += [(f"Alertes {piece}", par_piece[piece], False) for piece in PIECES]
-    st.html('<div class="chiffres">' + "".join(
-        f'<div class="{"alerte" if alerte else ""}"><span>{nom}</span><strong>{valeur}</strong></div>'
-        for nom, valeur, alerte in cases) + "</div>")
+        <p>{suite} Relevés du {date_longue(jour)} à 6 h.</p></div>""")
 
 
-def choisir_machine(machines, jour):
-    """Le tableau, trié par l'API. Renvoie la machine sélectionnée."""
-    en_alerte = [m for m in machines if m["en_alerte"]]
-    filtre = st.segmented_control("Machines affichées", ["Toutes", "En alerte"], default="Toutes", required=True,
-                                  label_visibility="collapsed", disabled=not en_alerte, key=f"filtre-{jour}")
-    if filtre == "En alerte":
-        machines = en_alerte
-    tableau = pd.DataFrame([{
-        "Machine": str(m["machine_id"]),
-        "Risque de panne sous 24 h": pourcent(m["risque"]),
-        "Niveau": m["risque"],
-        "Pièce menacée": ", ".join(a["piece"] for a in m["alertes"]),
-    } for m in machines])
-    styles = ["background-color: #FFFFFF; " + ("color: #B3261E; font-weight: 600" if m["en_alerte"] else "color: #4C5D67")
-              for m in machines]
-    choix = st.dataframe(
-        tableau.style.apply(lambda colonne: styles), hide_index=True, key=f"tableau-{jour}-{filtre}",
-        height=35 * min(len(machines) + 1, 17) + 3, on_select="rerun", selection_mode="single-row-required",
-        column_config={"Machine": st.column_config.TextColumn(width=70),
-                       "Niveau": st.column_config.ProgressColumn(min_value=0, max_value=1, format=" ", width=80,
-                                                                 color="#B3261E")})
-    return machines[choix.selection.rows[0] if choix.selection.rows else 0]
+def choisir_machine(alertes, jour):
+    """Les machines à contrôler, la plus menacée en premier."""
+    st.html('<h2 class="intertitre">Par quelle machine commencer</h2>')
+
+    def resume(machine):
+        pieces = " et ".join(a["nom"] for a in machine["alertes"])
+        return f"{pieces[0].upper()}{pieces[1:]}. Risque de panne : {pourcent(machine['risque'])}"
+    with st.container(key="liste"):
+        numero = st.radio("Machine à contrôler", [m["machine_id"] for m in alertes], label_visibility="collapsed",
+                          format_func=lambda n: f"**Machine {n}**", captions=[resume(m) for m in alertes],
+                          key=f"machine-{jour}", width="stretch")
+    return next(m for m in alertes if m["machine_id"] == numero)
 
 
-def tableau_causes(alerte):
-    lignes = ""
-    for cause in alerte["causes"]:
-        nom, _, mesure = cause["phrase"].partition(" : ")
-        part = pourcent(cause["part"])
-        lignes += (f"<tr><td>{escape(nom)}</td><td>{escape(mesure)}"
-                   f"{' <span class=note>(indice secondaire)</span>' if cause['secondaire'] else ''}</td>"
-                   f'<td>{escape(part)}<div class="barre"><i style="width:{cause["part"]:.0%}"></i></div></td></tr>')
-    return (f'<table class="causes"><caption>Pourquoi {escape(alerte["piece"])} est en alerte</caption>'
-            f"<tr><th>Indice</th><th>Mesure</th><th>Poids dans l'alerte</th></tr>{lignes}</table>")
+def montrer_autres(machines):
+    """Les machines sans alerte : consultables, mais repliées."""
+    autres = [m for m in machines if not m["en_alerte"]]
+    with st.expander(f"Voir les {len(autres)} machines sans alerte"):
+        st.dataframe(pd.DataFrame({"Machine": [str(m["machine_id"]) for m in autres],
+                                   "Risque de panne sous 24 h": [pourcent(m["risque"]) for m in autres]}),
+                     hide_index=True, height=320)
+
+
+def jauge(mesure):
+    """Un dessin de la mesure face à la zone normale. Les nombres exacts sont dans la phrase à côté."""
+    valeur, bas, haut = mesure["valeur"], mesure["bas"], mesure["haut"]
+    marge = 0.25 * (max(valeur, haut) - min(valeur, bas))
+    debut, etendue = min(valeur, bas) - marge, max(valeur, haut) - min(valeur, bas) + 2 * marge
+
+    def place(nombre):
+        return f"{100 * (nombre - debut) / etendue:.1f}%"
+    largeur = 100 * (haut - bas) / etendue
+    return f"""<div class="jauge" aria-hidden="true"><div class="echelle">
+        <div class="normale" style="left:{place(bas)};width:{largeur:.1f}%"></div>
+        <div class="mesure" style="left:{place(valeur)}"></div></div>
+        <div class="legende"><span style="left:{place((bas + haut) / 2)}">normale</span>
+        <span class="rouge" style="left:{place(valeur)}">mesurée</span></div></div>"""
+
+
+def constats(alerte):
+    """Ce qui a été relevé d'anormal : d'abord les capteurs et les codes d'erreur."""
+    principaux = [c for c in alerte["causes"] if not c["secondaire"] and (c["mesure"] or c["indice"].startswith("error"))]
+    lignes = "".join(
+        f'<div><div class="texte"><strong>{escape(c["titre"])}</strong>'
+        f'<span>{escape(c["detail"][0].upper() + c["detail"][1:])}.</span></div>'
+        f'{jauge(c["mesure"]) if c["mesure"] and not c["titre"].endswith("normale") else ""}</div>' for c in principaux)
+    # Pour le type de machine, la phrase se suffit : « la machine 23 est de type 1 ».
+    autres = " ; ".join(c["detail"] if c["indice"] == "modele" else f"{c['titre'].lower()}, {c['detail']}"
+                        for c in alerte["causes"] if c not in principaux)
+    return (f'<div class="constats">{lignes}</div>'
+            + (f'<p class="note">Autre élément pris en compte : {escape(autres)}.</p>' if autres else ""))
 
 
 def montrer_machine(machine):
-    classe = "alerte" if machine["en_alerte"] else ""
-    pieces = " et ".join(a["piece"] for a in machine["alertes"])
-    etat = f"En alerte, pièce menacée : {pieces}" if pieces else "Pas d'alerte pour les prochaines 24 heures"
-    st.html(f"""<div class="entete"><div><h2>Machine {machine['machine_id']}</h2><p class="{classe}">{escape(etat)}</p></div>
-        <div class="risque {classe}"><strong>{escape(pourcent(machine['risque']))}</strong>
-        <span>Risque de panne sous 24 h</span></div></div>""")
-    if machine["alertes"]:
-        st.html("".join(tableau_causes(alerte) for alerte in machine["alertes"])
-                + '<p class="note">Ce sont les indices utilisés par le modèle, pas un diagnostic de la panne.</p>')
+    alertes = machine["alertes"]
+    noms = " et ".join(f"{escape(a['nom'])} <small>({a['piece']})</small>" for a in alertes)
+    corps = f"""<div class="entete"><div><span>Machine {machine['machine_id']}, à contrôler :</span><h2>{noms}</h2></div>
+        <div class="risque"><span>Risque de panne sous 24 h</span><strong>{escape(pourcent(machine['risque']))}</strong>
+        </div></div>"""
+    for alerte in alertes:
+        titre = "Ce qui a été relevé" if len(alertes) == 1 else alerte["nom"]
+        corps += f'<h3 class="piece">{escape(titre)}</h3>{constats(alerte)}'
+    st.html(corps + """<p class="note">La panne est probable, pas certaine : c'est le contrôle sur place qui
+        confirme ou non le défaut.</p>""")
 
 
 def interroger(cle, chemin, **options):
-    """Appelle l'agent, puis garde sa réponse à l'écran."""
+    """Appelle l'assistant, puis garde sa réponse à l'écran."""
     # L'ancienne réponse disparaît d'abord : après une erreur, elle passerait pour la nouvelle.
-    st.session_state.pop("reponse", None)
-    with st.spinner("Recherche dans les fiches. La réponse peut prendre plus d'une minute."):
+    st.session_state.pop(cle, None)
+    with st.spinner("Recherche dans les fiches de procédure. Cela prend en général une minute, parfois trois."):
         resultat = appeler("POST", chemin, **options)
     if resultat:
-        st.session_state["reponse"] = {"cle": cle, **resultat}
+        st.session_state[cle] = resultat
 
 
-def montrer_reponse(resultat, titre):
-    st.markdown(f"**{titre}**")
+def montrer_reponse(resultat):
     if not resultat["fiches"]:
         st.warning(resultat["reponse"])
         return
-    st.markdown(resultat["reponse"])
-    for numero in resultat["fiches"]:
+    # Une ligne vide autour des titres, sinon ils se collent à l'étape précédente.
+    st.markdown(re.sub(r"^(\*\*.+\*\*)$", r"\n\1\n", resultat["reponse"], flags=re.M))
+    for numero in resultat["fiches"] + resultat["a_suivre"]:
         fiche = appeler("GET", f"/fiches/{numero}")
         if fiche:
-            with st.expander(f"Lire la fiche {numero} : {fiche['titre']}"):
+            with st.expander(f"Fiche {numero} : {fiche['titre']}"):
                 st.markdown(fiche["texte"])
 
 
-def montrer_assistant(machine, jour):
-    st.html("""<h2 class="titre">Assistant de procédure</h2>
-        <p class="note">Il répond à partir des fiches de procédure et cite celle qu'il utilise.</p>""")
-    numero, cle = machine["machine_id"], f"{jour}-{machine['machine_id']}"
-    if machine["en_alerte"] and st.button(f"Obtenir la procédure pour la machine {numero}", type="primary"):
+def montrer_consignes(machine, jour):
+    """La marche à suivre, écrite par l'assistant à partir des fiches."""
+    numero = machine["machine_id"]
+    cle = f"consignes-{jour}-{numero}"
+    if st.button("Afficher la marche à suivre", type="primary"):
         interroger(cle, f"/machines/{numero}/explication", params={"jour": str(jour)})
-    with st.form("question", border=False):
+    if cle in st.session_state:
+        montrer_reponse(st.session_state[cle])
+
+
+def montrer_question():
+    st.html("""<h2 class="intertitre">Une question sur une procédure ?</h2>
+        <p class="note" style="margin-top:0.2rem">L'assistant cherche dans les fiches et vous dit s'il n'a rien trouvé.</p>""")
+    with st.form("formulaire", border=False):
         champ, bouton = st.columns([4, 1], vertical_alignment="bottom")
-        question = champ.text_input("Poser une autre question", max_chars=500,
-                                    placeholder="La machine tourne trop lentement, que contrôler ?")
+        question = champ.text_input("Votre question", max_chars=500, label_visibility="collapsed",
+                                    placeholder="Exemple : la machine tourne trop lentement, que contrôler ?")
         envoyer = bouton.form_submit_button("Envoyer", width="stretch")
     if envoyer:
         interroger("question", "/questions", json={"question": question})
-    # Une réponse sur une machine ne reste pas affichée quand on en choisit une autre.
-    resultat = st.session_state.get("reponse")
-    if resultat and resultat["cle"] == "question":
-        montrer_reponse(resultat, f"Réponse à : {resultat['question']}")
-    elif resultat and resultat["cle"] == cle:
-        montrer_reponse(resultat, f"Procédure pour la machine {numero}")
+    if "question" in st.session_state:
+        st.markdown(f"**{st.session_state['question']['question']}**")
+        montrer_reponse(st.session_state["question"])
 
 
 st.set_page_config(page_title="Copilote de maintenance", layout="wide")
 st.html(Path(__file__).with_name("style.css"))
 with st.container(key="bandeau"):
     marque, calendrier = st.columns([5, 1], vertical_alignment="center")
-    marque.html('<div class="produit">Copilote de maintenance prédictive'
-                "<span>Démonstration sur un matin de 2015. Données simulées, fiches de procédure fictives.</span></div>")
+    marque.html('<div class="produit">Copilote de maintenance'
+                "<span>Démonstration : données simulées de 2015, fiches de procédure fictives</span></div>")
     jour = calendrier.date_input("Matin à examiner", date(2015, 11, 15), format="DD/MM/YYYY",
                                  min_value=date(2015, 11, 1), max_value=date(2015, 12, 31),
                                  label_visibility="collapsed")
 machines = appeler("GET", "/machines", params={"jour": str(jour)})
 if machines:
-    montrer_constat(machines, jour)
-    gauche, droite = st.columns([2, 3], gap="medium")
+    alertes = [m for m in machines if m["en_alerte"]]
+    montrer_constat(machines, alertes, jour)
+    gauche, droite = st.columns([1, 2], gap="medium")
     with gauche:
-        machine = choisir_machine(machines, jour)
+        machine = choisir_machine(alertes, jour) if alertes else None
+        montrer_autres(machines)
     with droite:
-        with st.container(border=True, key="detail"):
-            montrer_machine(machine)
-        with st.container(border=True, key="assistant"):
-            montrer_assistant(machine, jour)
+        if machine:
+            with st.container(border=True, key="detail"):
+                montrer_machine(machine)
+                montrer_consignes(machine, jour)
+        with st.container(border=True, key="question"):
+            montrer_question()

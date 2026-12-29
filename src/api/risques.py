@@ -22,7 +22,7 @@ def classer(table, probas, alertes):
     par_machine = {}
     for alerte in alertes:
         par_machine.setdefault(alerte["machine_id"], []).append(
-            {cle: alerte[cle] for cle in ("piece", "probabilite", "seuil", "causes")})
+            {cle: alerte[cle] for cle in ("piece", "nom", "probabilite", "seuil", "causes")})
     machines = []
     for machine_id, ligne in zip(table.machine_id, probas):
         machines.append({
