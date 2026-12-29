@@ -111,6 +111,14 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 ### 17. La pièce d'abord, puis trois causes
 
 - **Choix :** chaque alerte nomme la pièce qui risque de tomber en panne, puis donne au plus trois causes, avec la valeur mesurée et un repère normal. Si plusieurs pièces sont en alerte, chacune a sa propre explication.
-- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » seule n'est pas explicite : l'alerte dit que la machine 23 est de type 1, comme 15 autres machines, et compare les pannes de ce type à la moyenne du parc (3,0 pannes de comp3 par machine de janvier à août, contre 0,9).
+- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » n'est pas explicite : l'alerte dit simplement « la machine 23 est de type 1 ».
 - **Repères :** la plage habituelle contient 90 % des relevés de la période d'apprentissage qui ne sont pas suivis d'une panne. Une cause qui pèse moins de 10 % est annoncée comme secondaire.
+- **Écarté :** comparer, dans l'alerte, les pannes de ce type de machine à la moyenne du parc. La phrase devenait trop longue.
 - **Limite :** SHAP montre les indices utilisés par le modèle, pas la cause physique de la panne. Les alertes inutiles ont des explications aussi convaincantes que les vraies.
+
+### 18. Expliquer chaque alerte avec SHAP
+
+- **Choix :** calculer les causes de chaque alerte avec SHAP, au lieu d'afficher seulement « machine 23 en danger ».
+- **Pourquoi :** l'alerte donne le risque de panne, la pression au-dessus de la plage habituelle, l'erreur signalée et le type de la machine. Avec ces éléments, un contrôleur sait déjà qu'il y a un problème.
+- **Pourquoi SHAP :** il mesure, pour chaque alerte, combien chaque indice fait monter ou baisser le risque calculé. Ces contributions s'additionnent, donc la tension sur 3 heures et sur 24 heures peut être regroupée en une seule cause.
+- **Écarté :** l'importance globale des indices de XGBoost. Elle décrit le modèle en général, pas l'alerte d'une machine précise.

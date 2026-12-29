@@ -1,7 +1,6 @@
 """Vérifie le choix et la rédaction des causes d'une alerte."""
 
 import pandas as pd
-import pytest
 
 from src.models.expliquer import rediger, trois_causes
 
@@ -18,7 +17,7 @@ REPERES = {
 
 
 def causes(*poids):
-    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES, {})
+    return trois_causes(pd.Series(poids, index=LIGNE.index), LIGNE, REPERES, 23)
 
 
 def test_les_causes_sont_regroupees_et_classees():
@@ -38,16 +37,7 @@ def test_une_erreur_absente_n_est_pas_une_cause():
     assert "error2" not in [c["indice"] for c in causes(0.0, 3.0, 0.0, 1.0, 2.0, 0.1)]
 
 
-@pytest.mark.parametrize("ici, constat", [
-    (3.0, "environ 3 fois plus de pannes"),
-    (1.2, "un peu plus de pannes"),
-    (1.0, "à peu près autant de pannes"),
-    (0.5, "moins de pannes"),
-])
-def test_le_type_de_machine_est_compare_au_parc(ici, constat):
+def test_le_type_de_machine_est_ecrit_en_clair():
     ligne = pd.Series({"modele_model1": 1.0, "modele_model2": 0.0})
-    contexte = {"machine_id": 23, "piece": "comp3", "effectifs": {"model1": 16, "model2": 17},
-                "frequences": {"model1": ici, "model2": 0.8, "tous": 1.0}}
-    phrase = rediger("modele_model1", ligne, {"modele_model1": {}}, contexte)
-    assert "la machine 23 est de type 1, comme 15 autres machines du parc" in phrase
-    assert f"ont eu {constat} de comp3 que la moyenne du parc" in phrase
+    assert rediger("modele_model1", ligne, {"modele_model1": {}}, 23) == (
+        "Type de machine : la machine 23 est de type 1")
