@@ -12,8 +12,7 @@ import pandas as pd
 import shap
 
 from src.features.importer import BASE
-from src.models.enregistrer import lire
-from src.models.entrainer import PIECES, predire_arbres, preparer_indices
+from src.models.commun import PIECES, lire, predire_arbres, preparer_indices
 
 CAPTEURS = {"volt": "Tension", "rotate": "Vitesse de rotation", "pressure": "Pression", "vibration": "Vibration"}
 # Les données ne disent pas ce que sont les pièces : ces noms sont inventés, comme dans les fiches.

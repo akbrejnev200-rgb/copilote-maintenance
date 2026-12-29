@@ -143,3 +143,11 @@ def test_une_journee_sans_alerte(monkeypatch):
     ecran, _ = lancer(monkeypatch, None)
     assert not ecran.exception
     assert "Aucune machine à contrôler" in html(ecran) and "Rien à signaler" in html(ecran)
+
+
+def test_sans_assistant_l_ecran_reste_utile(monkeypatch):
+    ecran, _ = lancer(monkeypatch, httpx.Response(429, json={"detail": "Limite de 8 questions atteinte."}))
+    bouton(ecran, "Expliquer cette alerte").click().run()
+    assert not ecran.exception
+    assert "Limite de 8 questions" in ecran.error[0].value and "procédures" in ecran.info[0].value
+    assert "Comparer la pression." in html(ecran)

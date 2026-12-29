@@ -1,15 +1,17 @@
 """Les 100 machines d'un matin, classées par risque, avec les causes de chaque alerte."""
 
+import os
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 
 import duckdb
 
 from src.features.importer import BASE
-from src.models.enregistrer import lire
-from src.models.entrainer import PIECES
+from src.models.commun import PIECES, lire
 from src.models.expliquer import CAPTEURS, calculer_risques, expliquer
 
+# En ligne, l'application lit un petit extrait de la base (src/api/preparer_demo.py).
+BASE = os.environ.get("BASE_DONNEES") or BASE
 HEURE = "06:00"
 # Seulement la période de test : le modèle n'a jamais vu ces matins, ni pour apprendre ni pour ses seuils.
 PREMIER_JOUR, DERNIER_JOUR = date(2015, 11, 1), date(2015, 12, 31)

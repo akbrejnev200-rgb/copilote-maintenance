@@ -5,12 +5,9 @@ Usage, depuis la racine du projet : python -m src.models.enregistrer
 
 import json
 
-import xgboost as xgb
+from src.models.commun import DOSSIER, PIECES, lire_modeles, predire_arbres
+from src.models.entrainer import charger, entrainer_arbres, evaluer
 
-from src.features.importer import RACINE
-from src.models.entrainer import PIECES, charger, entrainer_arbres, evaluer, predire_arbres
-
-DOSSIER = RACINE / "modeles"
 GRAINE = 42
 
 
@@ -18,21 +15,6 @@ def calculer_reperes(indices, normales):
     """Valeur habituelle de chaque indice : médiane, et plage où tombent 90 % des lignes normales."""
     quantiles = indices[normales].quantile([0.05, 0.5, 0.95])
     return {c: dict(zip(("bas", "median", "haut"), quantiles[c].tolist())) for c in indices.columns}
-
-
-def lire_modeles(dossier=DOSSIER):
-    """Relit les 4 modèles, dans l'ordre comp1 à comp4."""
-    modeles = []
-    for cible in PIECES:
-        modele = xgb.XGBClassifier()
-        modele.load_model(dossier / f"{cible}.json")
-        modeles.append(modele)
-    return modeles
-
-
-def lire(dossier=DOSSIER):
-    """Les 4 modèles, et les réglages : ordre des colonnes, seuils et repères normaux."""
-    return lire_modeles(dossier), json.loads((dossier / "reglages.json").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

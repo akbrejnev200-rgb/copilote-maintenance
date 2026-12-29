@@ -4,18 +4,20 @@ Usage, depuis la racine du projet : python -m uvicorn src.api.main:app
 Documentation : http://127.0.0.1:8000/docs
 """
 
+import os
 import re
 from datetime import date, datetime
 from typing import Annotated
 
 import duckdb
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import AfterValidator, BaseModel, StringConstraints
 from xgboost.core import XGBoostError
 
 from src.agent.agent import repondre
 from src.agent.modele import ErreurModele
 from src.agent.recherche import lire_fiches, lire_parties
+from src.api.limites import Limite
 from src.api.risques import DERNIER_JOUR, PREMIER_JOUR, historique, machines_du
 
 app = FastAPI(title="Copilote de maintenance prédictive",
@@ -116,6 +118,19 @@ def trouver(machine_id, machines):
     raise HTTPException(404, f"La machine {machine_id} n'existe pas.")
 
 
+# Sans limite sur le PC. En ligne, elle est fixée dans le Dockerfile.
+LIMITE = Limite(int(os.environ.get("QUESTIONS_PAR_JOUR") or 0))
+
+
+def limiter(x_visiteur: Annotated[str, Header()] = "inconnu"):
+    """L'écran transmet l'adresse du visiteur : personne ne peut épuiser seul le quota des autres."""
+    if not LIMITE.autoriser(x_visiteur):
+        raise HTTPException(429, f"Limite de {LIMITE.maximum} questions par jour et par visiteur atteinte.")
+
+
+Limiter = Depends(limiter)
+
+
 def demander_agent(question):
     try:
         resultat = repondre(question)
@@ -164,7 +179,7 @@ def lire_historique(machine_id: int, jour: Jour, machines: Classement) -> Histor
 
 # « def » et non « async def » : l'agent peut être lent, et FastAPI le fait alors tourner à part
 # sans bloquer les autres demandes.
-@app.post("/machines/{machine_id}/explication")
+@app.post("/machines/{machine_id}/explication", dependencies=[Limiter])
 def expliquer_machine(machine_id: int, machines: Classement) -> Reponse:
     """L'agent explique l'alerte et cite sa fiche. Réservé aux machines en alerte."""
     alertes = trouver(machine_id, machines)["alertes"]
@@ -173,7 +188,7 @@ def expliquer_machine(machine_id: int, machines: Classement) -> Reponse:
     return demander_agent(question_alerte(alertes))
 
 
-@app.post("/questions")
+@app.post("/questions", dependencies=[Limiter])
 def poser_question(corps: Question) -> Reponse:
     """Une question libre. L'agent cite sa fiche, ou dit qu'il n'a rien trouvé."""
     return demander_agent(corps.question)

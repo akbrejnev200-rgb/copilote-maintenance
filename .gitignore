@@ -18,6 +18,9 @@ mlflow.db
 # Modèle enregistré : se recrée avec python -m src.models.enregistrer
 /modeles/
 
+# Extrait des données pour l'image Docker : se recrée avec python -m src.api.preparer_demo
+/demo/
+
 # Index de recherche des fiches : se recrée tout seul
 /index_fiches/
 

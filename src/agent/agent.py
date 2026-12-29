@@ -5,6 +5,7 @@ Usage, depuis la racine du projet : python -m src.agent.agent "La pression est t
 
 import json
 import sys
+import threading
 from functools import lru_cache
 from typing import TypedDict
 
@@ -89,13 +90,19 @@ def construire(recherche, demander=demander):
     return graphe.compile()
 
 
+VERROU = threading.Lock()
+
+
 @lru_cache(maxsize=1)
 def agent():
     return construire(Recherche())
 
 
 def repondre(question):
-    etat = agent().invoke({"question": question})
+    # Le modèle de recherche occupe plus de 1 Go : deux premières questions en même temps le chargeraient deux fois.
+    with VERROU:
+        pret = agent()
+    etat = pret.invoke({"question": question})
     return {"reponse": etat["reponse"], "fiches": etat["citees"]}
 
 

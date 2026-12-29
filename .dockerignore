@@ -1,0 +1,12 @@
+# Tout est exclu, puis on ouvre seulement ce qui sert : ni la clé (.env) ni les données complètes ne peuvent entrer.
+*
+!requirements-docker.txt
+!.streamlit/config.toml
+!docs/procedures/*.md
+!src/**/*.py
+!app/interface.py
+!app/style.css
+!docker/demarrer.py
+!modeles/*.json
+!demo/demo.duckdb
+!demo/cache_reponses/*.json

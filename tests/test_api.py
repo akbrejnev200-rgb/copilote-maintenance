@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 import src.api.main as api
 from src.agent.agent import REFUS
 from src.agent.modele import ErreurModele
+from src.api.limites import Limite
 from src.api.risques import classer, hors_normale_depuis
 
 JOUR = {"jour": "2015-11-15"}
@@ -117,3 +118,19 @@ def test_sans_base_le_message_dit_quoi_lancer(client, monkeypatch):
     monkeypatch.setattr(api, "machines_du", absent)
     reponse = client.get("/machines", params=JOUR)
     assert reponse.status_code == 503 and "src.models.enregistrer" in reponse.json()["detail"]
+
+
+def test_un_visiteur_ne_peut_pas_epuiser_le_quota_des_autres(client, monkeypatch):
+    monkeypatch.setattr(api, "LIMITE", Limite(2))
+
+    def demander(visiteur):
+        return client.post("/questions", json={"question": "Que faire ?"}, headers={"X-Visiteur": visiteur}).status_code
+    assert [demander("a"), demander("a"), demander("a"), demander("b")] == [200, 200, 429, 200]
+    # Les alertes et les fiches restent accessibles.
+    assert client.get("/machines", params=JOUR).status_code == 200
+
+
+def test_la_limite_repart_chaque_jour():
+    jours = iter([1, 1, 1, 2, 2])
+    limite = Limite(1, lambda: next(jours))
+    assert [limite.autoriser("a"), limite.autoriser("a"), limite.autoriser("a")] == [True, False, True]

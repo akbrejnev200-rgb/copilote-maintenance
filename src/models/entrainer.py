@@ -16,14 +16,8 @@ import xgboost as xgb
 from sklearn.metrics import average_precision_score
 
 from src.features.importer import BASE, RACINE
+from src.models.commun import AGES_PIECES, GENERALE, INTERDITES, PIECES, predire_arbres, preparer_indices
 from src.models.decoupage import PERIODE
-
-GENERALE = ["panne_24h"]
-PIECES = [f"panne_comp{i}_24h" for i in range(1, 5)]
-# Jamais dans les indices : l'identité de la machine, la date, et ce que l'on cherche à prédire.
-INTERDITES = ["machine_id", "date_heure", "periode", *GENERALE, *PIECES]
-# Retirés aussi : dans ces données simulées, ils révèlent un calendrier de pannes tous les 15 jours.
-AGES_PIECES = [f"age_comp{i}_jours" for i in range(1, 5)]
 
 # Une panne ratée coûte plus cher qu'un contrôle inutile. Le chiffre 10 est une hypothèse.
 COUT_PANNE_RATEE = 10
@@ -34,11 +28,6 @@ def charger():
     with duckdb.connect(str(BASE), read_only=True) as connexion:
         table = connexion.execute(f"SELECT *, {PERIODE} AS periode FROM entrainement").df()
     return table, preparer_indices(table)
-
-
-def preparer_indices(table):
-    """Retire les colonnes interdites et les âges des pièces, puis transforme le modèle de machine en colonnes 0/1."""
-    return pd.get_dummies(table.drop(columns=INTERDITES + AGES_PIECES), columns=["modele"], dtype=float)
 
 
 def entrainer_arbres(x_app, y_app, x_val, y_val, graine):
@@ -54,11 +43,6 @@ def entrainer_arbres(x_app, y_app, x_val, y_val, graine):
         modele.fit(x_app, y_app[cible], eval_set=[(x_val, y_val[cible])], verbose=False)
         modeles.append(modele)
     return modeles
-
-
-def predire_arbres(modeles, x):
-    """Une colonne de probabilités par modèle."""
-    return np.column_stack([m.predict_proba(x)[:, 1] for m in modeles])
 
 
 def entrainer_xgboost(*donnees):

@@ -222,14 +222,22 @@ def montrer_sans_alerte(machine, historique):
             courbe(mesure, 150, alerte=False)
 
 
+def visiteur():
+    """L'adresse du visiteur, pour limiter les questions par personne. Google l'ajoute à la fin de cet en-tête."""
+    return (st.context.headers.get("X-Forwarded-For") or "local").split(",")[-1].strip()
+
+
 def interroger(titre, jour, chemin, **options):
     """Appelle l'assistant, puis garde sa réponse à l'écran."""
     # L'ancienne réponse disparaît d'abord : après une erreur, elle passerait pour la nouvelle.
     st.session_state.pop("reponse", None)
     with st.spinner("Recherche dans les fiches. Cela prend en général une minute, parfois trois."):
-        resultat = appeler("POST", chemin, **options)
+        resultat = appeler("POST", chemin, headers={"X-Visiteur": visiteur()}, **options)
     if resultat:
         st.session_state["reponse"] = {**resultat, "titre": titre, "jour": jour}
+    else:
+        st.info("L'assistant est indisponible pour le moment. Les alertes, les mesures et les procédures "
+                "ne dépendent pas de lui : elles restent complètes.")
 
 
 def montrer_assistant(machine, jour):

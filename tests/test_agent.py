@@ -73,3 +73,21 @@ def test_la_limite_atteinte_est_expliquee_et_pas_gardee(cle, tmp_path):
     with pytest.raises(ErreurModele, match="limite"):
         demander([], "x:free", tmp_path, lambda adresse, **options: httpx.Response(429))
     assert not list(tmp_path.iterdir())
+
+
+def test_les_modeles_de_secours_partent_avec_la_demande(cle, tmp_path):
+    envois = []
+
+    def envoyer(adresse, **options):
+        envois.append(options["json"])
+        return httpx.Response(200, json={"model": "y:free", "choices": [{"message": {"content": "bonjour"}}]})
+    demander([], "x:free, y:free", tmp_path, envoyer)
+    assert envois[0]["models"] == ["x:free", "y:free"]
+    # Le cache dit quel modèle a vraiment répondu, et reste valable si la liste de secours change.
+    assert json.loads(next(tmp_path.iterdir()).read_text(encoding="utf-8"))["modele"] == "y:free"
+    assert demander([], "x:free", tmp_path, envoyer) == "bonjour" and len(envois) == 1
+
+
+def test_un_secours_payant_est_refuse(cle, tmp_path):
+    with pytest.raises(ErreurModele, match="gratuits"):
+        demander([], "x:free,y", tmp_path)

@@ -17,7 +17,7 @@ Version 1 en construction. Les modèles sont entraînés et comparés, chaque al
 | 5 | Expliquer les alertes (SHAP) | Fait |
 | 6 | Créer l'agent RAG (LangGraph, FAISS) | Fait |
 | 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | Fait |
-| 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
+| 8 | Mettre en ligne (Docker, Cloud Run) | En cours : l'image Docker fonctionne en local |
 
 ## Résultats
 
@@ -124,6 +124,26 @@ Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décr
 
 Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'assistant met souvent moins d'une minute à répondre, parfois trois, car le modèle de langage est gratuit.
 
+### Docker
+
+L'image contient l'application complète : l'API, l'écran, les modèles et le modèle de recherche. Elle pèse environ 1,1 Go à télécharger et 3,4 Go une fois installée. Préparer d'abord le dossier `demo/`, un extrait des données limité à ce que l'écran affiche, sans les pannes à prédire :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.api.preparer_demo
+```
+
+```powershell
+docker build -t copilote-maintenance .
+```
+
+```powershell
+docker run --rm --memory 3g --env-file .env -p 127.0.0.1:8080:8080 copilote-maintenance
+```
+
+L'application s'ouvre à l'adresse http://localhost:8080. Seul l'écran est accessible, pas l'API. La clé est transmise au lancement, elle n'est jamais dans l'image. Chaque visiteur a droit à 8 questions par jour.
+
+L'image contient un extrait des données simulées : elle n'est pas publiée.
+
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 
 ### Environnement testé
@@ -149,6 +169,7 @@ Les versions exactes des bibliothèques sont dans [requirements.txt](requirement
 | `sql/` | Variables et cible |
 | `src/` | Préparation des données, modèles, agent et API |
 | `app/` | Interface Streamlit |
+| `docker/` | Lancement de l'application dans son conteneur |
 | `tests/` | Tests |
 
 Les choix techniques sont expliqués dans [docs/decisions.md](docs/decisions.md).
