@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 import src.api.main as api
 from src.agent.agent import REFUS
 from src.agent.modele import ErreurModele
-from src.api.risques import classer
+from src.api.risques import classer, hors_normale_depuis
 
 JOUR = {"jour": "2015-11-15"}
 CAUSES = [{"indice": "pressure", "part": 0.9, "secondaire": False, "titre": "Pression trop élevée",
@@ -52,6 +52,25 @@ def test_l_agent_recoit_les_causes_fortes_de_l_alerte(client):
 def test_deux_pieces_les_mesures_se_comparent_avant_l_arret():
     assert "avant l'arrêt" not in api.question_alerte([ALERTE])
     assert "avant l'arrêt" in api.question_alerte([ALERTE, ALERTE])
+
+
+def test_chaque_alerte_donne_ses_fiches():
+    probas = np.array([[0.9, 0.0, 0.9, 0.0], [0.0, 0.0, 0.9, 0.0]])
+    alertes = [{**ALERTE, "machine_id": 1}, {**ALERTE, "machine_id": 1, "piece": "comp1"}, {**ALERTE, "machine_id": 2}]
+    machines = classer(pd.DataFrame({"machine_id": [1, 2]}), probas, alertes)
+    # Deux pièces : la fiche qui donne l'ordre des contrôles passe devant.
+    assert [m["fiches"] for m in machines] == [["P07", "P03", "P01"], ["P03"]]
+
+
+def test_hors_normale_depuis_la_derniere_sortie():
+    points = [{"date_heure": heure, "valeur": valeur} for heure, valeur in enumerate([110, 100, 106, 120])]
+    assert hors_normale_depuis(points, 97, 105) == 2
+    assert hors_normale_depuis(points[:2], 97, 105) is None
+
+
+def test_les_etapes_de_la_fiche_sont_rangees_par_partie(client):
+    parties = {p["titre"]: p["etapes"] for p in client.get("/fiches/P03").json()["parties"]}
+    assert "Suivre la fiche P10 (mise en sécurité)." in parties["Arrêter la machine"]
 
 
 def test_sans_alerte_l_agent_n_est_pas_appele(client):

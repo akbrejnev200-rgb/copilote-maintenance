@@ -40,6 +40,15 @@ def decouper(fiche):
     return [f"{fiche['titre']}\n{partie.strip()}" for partie in re.split(r"^## ", fiche["texte"], flags=re.M)[1:]]
 
 
+def lire_parties(fiche):
+    """Les étapes de la fiche, rangées par partie, sans passer par un modèle de langage."""
+    parties = []
+    for bloc in re.split(r"^## ", fiche["texte"], flags=re.M)[1:]:
+        titre, _, corps = bloc.partition("\n")
+        parties.append({"titre": titre.strip(), "etapes": re.findall(r"^(?:\d+\.|-) (.+)$", corps, flags=re.M)})
+    return parties
+
+
 def charger_modele():
     from fastembed import TextEmbedding
     modele = TextEmbedding(MODELE)

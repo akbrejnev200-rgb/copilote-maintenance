@@ -1,14 +1,14 @@
-# Présentation de l'interface. Le rouge est réservé aux alertes, le bleu aux actions.
+# Présentation de l'interface, dans l'esprit d'une salle de contrôle.
+# L'orange est réservé aux alertes : tout le reste est gris, pour que l'œil aille au bon endroit.
 [theme]
-base = "light"
-primaryColor = "#0F5C73"
-backgroundColor = "#F3F5F6"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#16232B"
-borderColor = "#D3DADE"
-baseRadius = "4px"
-showWidgetBorder = true
-dataframeHeaderBackgroundColor = "#E9EDEF"
+base = "dark"
+font = "B612:https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap"
+primaryColor = "#E8EDEE"
+backgroundColor = "#1B2225"
+secondaryBackgroundColor = "#273136"
+textColor = "#E8EDEE"
+borderColor = "#3A464B"
+baseRadius = "3px"
 
 [client]
 toolbarMode = "minimal"

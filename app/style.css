@@ -1,59 +1,45 @@
 /* Complète le thème de .streamlit/config.toml. Les classes st-key-* viennent du paramètre key des conteneurs. */
 header[data-testid="stHeader"] { display: none; }
-.block-container { max-width: 1320px; padding: 0 2rem 3rem; }
+.block-container { max-width: 1480px; padding: 1.6rem 2.25rem 3rem; }
 
-/* L'ombre prolonge le bandeau sur toute la largeur de la fenêtre. */
-.st-key-bandeau { background: #16232B; padding: 0.8rem 0; box-shadow: 0 0 0 100vmax #16232B; clip-path: inset(0 -100vmax); }
-.st-key-bandeau .produit { color: #FFFFFF; font-size: 1.15rem; font-weight: 600; }
-.produit span { display: block; font-size: 0.85rem; font-weight: 400; color: #B4C1C8; }
+h1.constat { font-size: 2.1rem; line-height: 1.15; font-weight: 700; margin: 0; padding: 0; text-wrap: balance; }
+h1.constat b { color: #FF7A4D; }
+.moment { text-align: right; line-height: 1.4; }
+.moment b { display: block; font-size: 1.2rem; font-weight: 400; }
+.moment span, .discret { color: #A3B1B6; font-size: 0.9rem; }
+.discret { margin: 0; }
+h2.titre { font-size: 1rem; font-weight: 700; margin: 0; padding: 0; }
 
-.constat { padding: 1rem 0 0.4rem; }
-.constat h1 { font-size: 2.2rem; font-weight: 600; line-height: 1.15; margin: 0; padding: 0; text-wrap: balance; }
-.constat p { color: #4C5D67; margin: 0.5rem 0 0; font-size: 1.05rem; max-width: 65ch; }
-.intertitre { font-size: 1rem; font-weight: 600; margin: 0; padding: 0; }
+/* Le parc : 100 voyants, éteints sauf ceux à contrôler. L'orange de chaque alerte est ajouté par interface.py. */
+.st-key-parc { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.st-key-parc > div, .st-key-parc .stButton { width: 100% !important; }
+.st-key-parc button { width: 100%; min-height: 0; height: 41px; padding: 0; border: 0; background: #273136; color: #9AA9AF; }
+.st-key-parc button:hover { background: #35434A; color: #E8EDEE; }
+.st-key-parc button p { font-size: 0.875rem; }
 
-/* La liste des machines à contrôler : des boutons radio présentés comme des lignes à choisir. */
-.st-key-liste [role="radiogroup"] { gap: 0.6rem; width: 100%; }
-.st-key-liste [role="radiogroup"] > div { position: relative; width: 100%; padding: 0.85rem 1rem; background: #FFFFFF;
-  border: 1px solid #D3DADE; border-radius: 6px; }
-.st-key-liste [role="radiogroup"] > div:hover, .st-key-liste [role="radiogroup"] > div[data-selected="true"] { border-color: #0F5C73; }
-.st-key-liste [role="radiogroup"] > div[data-selected="true"] { box-shadow: 0 0 0 1px #0F5C73; }
-/* Toute la ligne se clique, pas seulement le nom de la machine. */
-.st-key-liste [data-testid="stRadioOption"]::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
-.st-key-liste [data-testid="stRadioOption"] p { font-size: 1.05rem; }
-.st-key-liste [data-testid="stCaptionContainer"] { opacity: 1; }
-.st-key-liste [data-testid="stCaptionContainer"] p { font-size: 0.95rem; color: #4C5D67; }
+.st-key-file { gap: 0; border-top: 1px solid #3A464B; }
+.st-key-file > div, .st-key-file .stButton { width: 100% !important; }
+.st-key-file button { width: 100%; padding: 0.8rem 0.25rem; border: 0; border-bottom: 1px solid #3A464B; border-radius: 0; background: none; }
+.st-key-file button:hover { background: #273136; color: inherit; }
+.st-key-file button :is(div, span) { width: 100%; }
+.st-key-file button p { display: flex; gap: 0.9rem; align-items: baseline; text-align: left; font-size: 1rem; }
+.st-key-file button strong { color: #FF7A4D; font-size: 1.25rem; min-width: 2.6rem; }
+.st-key-file button em { margin-left: auto; font-style: normal; color: #A3B1B6; white-space: nowrap; }
 
-.st-key-detail, .st-key-question { background: #FFFFFF; border-radius: 6px; padding: 1.5rem 1.6rem; }
-.entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
-.entete span { display: block; color: #4C5D67; }
-.entete h2 { font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin: 0.15rem 0 0; padding: 0; }
-.entete h2::first-letter { text-transform: uppercase; }
-.entete small { font-size: 0.9rem; font-weight: 400; color: #4C5D67; }
-.risque { text-align: right; flex: none; }
-.risque strong { font-size: 1.7rem; font-weight: 600; line-height: 1.2; color: #B3261E; white-space: nowrap; }
-
-.piece { font-size: 1.1rem; font-weight: 600; margin: 1.2rem 0 0; padding: 0; }
+.machine h2 { font-size: 1.85rem; line-height: 1.2; font-weight: 700; margin: 0; padding: 0; text-wrap: balance; }
+.machine p { color: #A3B1B6; margin: 0.35rem 0 0; font-size: 1rem; }
+.piece { font-size: 1.1rem; font-weight: 700; margin: 0.6rem 0 0; padding: 0; }
 .piece::first-letter { text-transform: uppercase; }
-.constats { margin-top: 0.6rem; border-top: 1px solid #E3E8EA; }
-.constats > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2rem; padding: 0.85rem 0; border-bottom: 1px solid #E3E8EA; }
-.constats .texte { flex: 1 1 18rem; }
-.constats strong { display: block; font-weight: 600; }
-.constats .texte span { color: #4C5D67; }
-.note { font-size: 0.9rem; color: #4C5D67; margin: 0.8rem 0 0; max-width: 70ch; }
 
-/* La mesure (trait rouge) à côté de la zone normale (bande bleue). */
-.jauge { flex: 0 1 15rem; min-width: 11rem; font-size: 0.8rem; color: #4C5D67; }
-.jauge .echelle { position: relative; height: 10px; background: #E9EDEF; border-radius: 5px; margin-bottom: 0.3rem; }
-.jauge .normale { position: absolute; top: 0; bottom: 0; background: #8DB4C1; }
-.jauge .mesure { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background: #B3261E; border-radius: 2px; }
-.jauge .legende { position: relative; height: 1.1rem; }
-.jauge .legende span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.jauge .legende .rouge { color: #B3261E; font-weight: 600; }
+.etapes { border-top: 1px solid #3A464B; padding-top: 1.1rem; }
+.etapes .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem 1.8rem; }
+.etapes h4 { font-size: 1rem; font-weight: 700; margin: 0 0 0.5rem; padding: 0; }
+.etapes p { font-size: 0.95rem; line-height: 1.45; color: #CBD5D8; margin: 0 0 0.45rem; }
+.st-key-assistant { border-top: 1px solid #3A464B; padding-top: 1.1rem; }
 
 @media (max-width: 640px) {
-  .block-container { padding: 0 1rem 2rem; }
-  .constat h1 { font-size: 1.7rem; }
-  .entete { flex-direction: column; gap: 0.6rem; }
-  .risque { text-align: left; }
+  .block-container { padding: 1rem 1rem 2rem; }
+  .moment { text-align: left; }
+  .st-key-parc { gap: 4px; }
+  .machine h2 { font-size: 1.5rem; }
 }

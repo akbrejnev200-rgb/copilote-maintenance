@@ -5,7 +5,7 @@ Documentation : http://127.0.0.1:8000/docs
 """
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 
 import duckdb
@@ -15,8 +15,8 @@ from xgboost.core import XGBoostError
 
 from src.agent.agent import repondre
 from src.agent.modele import ErreurModele
-from src.agent.recherche import lire_fiches
-from src.api.risques import DERNIER_JOUR, PREMIER_JOUR, machines_du
+from src.agent.recherche import lire_fiches, lire_parties
+from src.api.risques import DERNIER_JOUR, PREMIER_JOUR, historique, machines_du
 
 app = FastAPI(title="Copilote de maintenance prédictive",
               description="Données simulées (Microsoft Azure, 2015) et fiches de procédure fictives.")
@@ -51,6 +51,31 @@ class Machine(BaseModel):
     risque: float
     piece: str
     alertes: list[Alerte]
+    fiches: list[str]  # à suivre pour cette alerte, dans l'ordre
+
+
+class Point(BaseModel):
+    date_heure: datetime
+    valeur: float
+
+
+class Courbe(BaseModel):
+    capteur: str
+    nom: str
+    bas: float
+    haut: float
+    hors_normale_depuis: datetime | None
+    points: list[Point]
+
+
+class Erreur(BaseModel):
+    date_heure: datetime
+    erreur: str
+
+
+class Historique(BaseModel):
+    mesures: list[Courbe]
+    erreurs: list[Erreur]
 
 
 class Question(BaseModel):
@@ -130,6 +155,13 @@ def lire_machine(machine_id: int, machines: Classement) -> Machine:
     return trouver(machine_id, machines)
 
 
+@app.get("/machines/{machine_id}/historique")
+def lire_historique(machine_id: int, jour: Jour, machines: Classement) -> Historique:
+    """Les mesures des 7 derniers jours, avec leur zone normale, et les codes d'erreur des dernières 24 h."""
+    trouver(machine_id, machines)
+    return historique(machine_id, jour)
+
+
 # « def » et non « async def » : l'agent peut être lent, et FastAPI le fait alors tourner à part
 # sans bloquer les autres demandes.
 @app.post("/machines/{machine_id}/explication")
@@ -153,4 +185,4 @@ def lire_fiche(numero: str):
     fiche = lire_fiches().get(numero)
     if not fiche:
         raise HTTPException(404, f"La fiche {numero} n'existe pas.")
-    return {cle: fiche[cle] for cle in ("numero", "titre", "texte")}
+    return {**{cle: fiche[cle] for cle in ("numero", "titre", "texte")}, "parties": lire_parties(fiche)}
