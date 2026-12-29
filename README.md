@@ -16,7 +16,7 @@ Version 1 en construction. Les modèles sont entraînés et comparés, chaque al
 | 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | Fait |
 | 5 | Expliquer les alertes (SHAP) | Fait |
 | 6 | Créer l'agent RAG (LangGraph, FAISS) | Fait |
-| 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | En cours |
+| 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | Fait |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
 
 ## Résultats
@@ -120,7 +120,9 @@ Puis l'interface dans un second terminal. Elle s'ouvre dans le navigateur, à l'
 .\.venv\Scripts\python.exe -m streamlit run app/interface.py
 ```
 
-Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décrites sur http://127.0.0.1:8000/docs. Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'agent met souvent une minute à répondre, parfois trois, car le modèle de langage est gratuit.
+Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décrites sur http://127.0.0.1:8000/docs. L'écran montre les machines à contrôler, la mesure qui a fait monter l'alerte et la procédure, lue dans la fiche. L'assistant ne sert qu'aux questions et aux explications.
+
+Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'assistant met souvent moins d'une minute à répondre, parfois trois, car le modèle de langage est gratuit.
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 

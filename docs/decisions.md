@@ -111,8 +111,9 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 ### 17. La pièce d'abord, puis trois causes
 
 - **Choix :** chaque alerte nomme la pièce qui risque de tomber en panne, puis donne au plus trois causes, avec la valeur mesurée et un repère normal. Si plusieurs pièces sont en alerte, chacune a sa propre explication.
-- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » n'est pas explicite : l'alerte dit simplement « la machine 23 est de type 1 ».
-- **Repères :** la plage habituelle contient 90 % des relevés de la période d'apprentissage qui ne sont pas suivis d'une panne. Une cause qui pèse moins de 10 % est annoncée comme secondaire.
+- **Pourquoi :** j'ai choisi XGBoost pièce par pièce, donc l'alerte doit préciser la pièce. XGBoost la désigne, SHAP explique pourquoi. Une mention comme « model1 » n'est pas explicite : on écrit « la machine 23 est de type 1 ».
+- **Repères :** la plage habituelle contient 90 % des relevés de la période d'apprentissage qui ne sont pas suivis d'une panne. Une cause qui pèse moins de 10 % est secondaire.
+- **À l'écran (étape 7) :** seules les causes principales sont affichées, dans les mots du contrôleur : « Pression trop élevée depuis samedi 8 h. Code d'erreur 4 signalé ce matin à 6 h. » Les causes secondaires restent disponibles dans l'API.
 - **Écarté :** comparer, dans l'alerte, les pannes de ce type de machine à la moyenne du parc. La phrase devenait trop longue.
 - **Limite :** SHAP montre les indices utilisés par le modèle, pas la cause physique de la panne. Les alertes inutiles ont des explications aussi convaincantes que les vraies.
 
@@ -137,6 +138,7 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** les 11 fiches sont découpées par partie, puis transformées en vecteurs sur le PC par Qwen3-Embedding-0.6B. FAISS retrouve les trois fiches les plus proches de la question.
 - **Pourquoi :** c'est gratuit et sans clé. Les mots de la question n'ont pas besoin d'être ceux de la fiche. Parmi les quatre modèles essayés, c'est celui qui a le mieux retrouvé les fiches sur 15 questions d'essai.
 - **Pourquoi trois fiches :** sur 15 nouvelles questions, la bonne fiche était en tête 9 fois, mais toujours dans les trois premières. Le modèle de langage choisit ensuite la bonne, ou refuse.
+- **Ajout à l'étape 7 :** une fiche nommée dans la question est lue directement, sans passer par FAISS (décision 26).
 - **Limite :** questions écrites pour l'essai, peu nombreuses, et le seuil a été réglé après les avoir vues. Avec 11 fiches, une recherche plus simple suffirait ; FAISS sert si leur nombre augmente. Le modèle pèse 1,12 Go, à prendre en compte pour la mise en ligne.
 
 ### 21. LangGraph pour organiser l'agent
@@ -150,4 +152,33 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** Nemotron 3.5 Super VL, de NVIDIA, dans sa version gratuite. Son nom est un réglage dans `.env`.
 - **Pourquoi :** j'utilise déjà OpenRouter, et on peut changer de modèle sans toucher au code. Pour éviter une dépense, le code refuse tout modèle dont le nom ne finit pas par `:free`. Une même demande n'est envoyée qu'une fois, car les réponses sont gardées en cache.
 - **Mesuré sur 8 questions d'essai :** 5 bonnes fiches citées sur 5 et 3 refus sur 3, en 3 à 28 secondes. C'est trop peu pour conclure.
+- **Mesuré à nouveau à l'étape 7, avec une consigne plus précise :** sur 9 questions, 6 bonnes fiches sur 6 et 3 refus sur 3, en 4 à 130 secondes. Avec deux pièces en alerte, une réponse a pris 181 secondes. L'écran attend donc jusqu'à 5 minutes.
 - **Limite :** 50 demandes gratuites par jour. Gemma 4, GLM 5.3 et INTELLECT-4 étaient saturés pendant l'essai : leur qualité n'a pas été comparée.
+
+## Étape 7 : créer l'API et l'interface
+
+### 23. Les calculs dans l'API, l'affichage dans l'écran
+
+- **Choix :** deux programmes séparés. FastAPI calcule les risques et interroge l'agent. Streamlit affiche le résultat et ne calcule aucun risque.
+- **Pourquoi :** si tout était mélangé, une modification de l'interface pourrait toucher aux calculs et donner de faux résultats. Et pour passer du web au téléphone, il suffirait d'une autre interface : elle appellerait la même API, sans refaire les calculs.
+- **Vérifié pendant l'étape :** l'écran a été refait plusieurs fois sans changer le modèle ni ses seuils.
+- **Limite :** il faut lancer deux programmes au lieu d'un. Si l'API est arrêtée, l'écran affiche « Données indisponibles », et non « Aucune machine à contrôler ».
+
+### 24. Un écran de salle de contrôle, dans les mots du métier
+
+- **Choix :** les 100 machines sur une grille sombre, celles à contrôler en orange, et la courbe des 7 derniers jours de la machine choisie. Aucun mot de data : on lit « régulateur de pression » et « code d'erreur 4 », pas comp3 ni error4.
+- **Pourquoi :** en usine, le temps compte beaucoup, ainsi que la simplicité. Un contrôleur ne sait pas ce qu'est un modèle : il lui faut le langage du métier. Le design compte aussi, car on doit prendre plaisir à lire ce que l'on voit.
+- **Écarté :** deux autres maquettes, un poste de pilotage clair et une fiche d'action machine par machine. Les premiers écrans aussi : trop de texte, et la même information donnée deux fois.
+- **Limite :** les noms des pièces sont inventés, et aucun vrai contrôleur n'a essayé l'écran. Le calendrier va du 1er novembre au 31 décembre 2015, la période de test : avant, le modèle connaîtrait déjà les réponses.
+
+### 25. La procédure sans l'assistant
+
+- **Choix :** les étapes affichées viennent directement de la fiche liée à la pièce. L'assistant n'est appelé qu'au clic, pour une explication ou une question. La procédure est repliée, sous un titre qui annonce la mise en sécurité.
+- **Pourquoi :** le but est que la personne se retrouve le plus vite possible. La fiche s'ouvre tout de suite, alors que l'assistant peut mettre plusieurs minutes. Les consignes de sécurité ne dépendent pas d'un texte généré, et les 50 demandes gratuites par jour sont économisées.
+- **Limite :** le lien entre une pièce et sa fiche est écrit dans le code. Une nouvelle pièce demanderait de l'ajouter.
+
+### 26. Deux recherches : par le sens et par le numéro
+
+- **Choix :** si la question nomme une fiche (P03, p3, « fiche 3 », ou PO3 avec la lettre O), le code la lit directement. Sinon, FAISS cherche par le sens. Une fiche qui n'existe pas donne un refus.
+- **Pourquoi :** en testant « quand utiliser la fiche PO3 », j'ai obtenu un refus. P03 avait une ressemblance de 0,475, sous le seuil de 0,55 ; bien écrite, elle atteignait 0,60, de justesse. La recherche par le sens convient pour décrire un problème, pas pour retrouver un numéro.
+- **Limite :** quand une fiche est nommée, seule cette fiche est donnée à l'assistant, même si la question parle aussi d'un autre problème.
