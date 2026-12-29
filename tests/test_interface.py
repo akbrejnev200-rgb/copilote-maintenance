@@ -29,6 +29,8 @@ def test_l_alerte_s_affiche_sans_appeler_l_agent(monkeypatch):
     assert not ecran.exception
     assert list(ecran.dataframe[0].value["Machine"]) == [23, 7]
     assert "comp3" in ecran.error[0].value
+    assert "Prédiction du modèle" in ecran.subheader[0].value
+    assert ecran.metric[0].value == "> 99 %"
     assert any("Pression : 120,0" in texte.value for texte in ecran.markdown)
     assert not [a for a in appels if a[0] == "POST"]
 

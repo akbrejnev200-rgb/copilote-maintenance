@@ -44,8 +44,8 @@ def tableau(machines):
     return pd.DataFrame([{
         "Machine": m["machine_id"],
         "État": "🔴 En alerte" if m["en_alerte"] else "Pas d'alerte",
-        "Risque": pourcent(m["risque"]),
-        "Pièce": ", ".join(a["piece"] for a in m["alertes"]) or "-",
+        "Risque de panne sous 24 h": pourcent(m["risque"]),
+        "Pièce menacée": ", ".join(a["piece"] for a in m["alertes"]) or "-",
     } for m in machines])
 
 
@@ -79,6 +79,7 @@ def montrer_reponse(resultat):
 
 def montrer_machine(machine, jour):
     st.subheader(f"Machine {machine['machine_id']}")
+    st.metric("Risque de panne sous 24 h, prédit par le modèle", pourcent(machine["risque"]))
     if not machine["en_alerte"]:
         st.success("Pas d'alerte pour les prochaines 24 heures.")
         return
@@ -99,6 +100,9 @@ jour = st.date_input("Matin à examiner, relevés de 6 h", date(2015, 11, 15), f
 machines = appeler("GET", "/machines", params={"jour": str(jour)})
 if machines:
     nombre = sum(m["en_alerte"] for m in machines)
+    st.subheader("Prédiction du modèle pour les 24 heures à venir")
+    st.markdown(f"Calculée avec les relevés connus le {jour:%d/%m/%Y} à 6 h. L'application rejoue un matin de 2015 : "
+                "dans une usine, les relevés arriveraient en direct.")
     st.markdown(f"**{nombre} machine{'s' if nombre > 1 else ''} en alerte** sur {len(machines)}")
     gauche, droite = st.columns(2, gap="large")
     with gauche:
