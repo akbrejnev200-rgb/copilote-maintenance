@@ -32,7 +32,7 @@ def lancer(monkeypatch, agent):
             return agent
         if "/historique" in adresse:
             return httpx.Response(200, json=HISTORIQUE)
-        return httpx.Response(200, json=FICHE if "/fiches/" in adresse else MACHINES)
+        return httpx.Response(200, json={**FICHE, "numero": adresse[-3:]} if "/fiches/" in adresse else MACHINES)
     monkeypatch.setattr(httpx, "request", requete)
     return AppTest.from_file("../app/interface.py", default_timeout=30).run(), appels
 
@@ -52,12 +52,24 @@ def bouton(ecran, texte):
 def test_la_machine_a_controler_est_en_tete(monkeypatch):
     ecran, appels = lancer(monkeypatch, None)
     assert not ecran.exception
-    assert "<b>1 machine</b> à contrôler aujourd'hui" in html(ecran)
+    assert "<b>1 machine</b> à contrôler" in html(ecran)
     assert "Machine 23 : contrôler le régulateur de pression" in html(ecran)
     assert "Pression trop élevée depuis ce matin 6 h." in html(ecran)
     assert "> 99 %" in ecran.button(key="file23").label
     # Les étapes viennent de la fiche : elles sont là sans attendre l'assistant.
     assert "Comparer la pression." in html(ecran)
+    # Fermée, la procédure doit quand même annoncer les consignes de sécurité.
+    assert "mise en sécurité" in ecran.expander[0].label and not ecran.expander[0].proto.expanded
+    assert html(ecran).count("données simulées") == 1 and "15 novembre" not in html(ecran)
+
+
+def test_les_codes_d_erreur_du_meme_moment_sont_regroupes(monkeypatch):
+    codes = [{"indice": f"error{n}", "secondaire": False, "titre": f"Code d'erreur {n}", "detail": "", "mesure": None}
+             for n in (3, 2)]
+    monkeypatch.setitem(ALERTE, "causes", ALERTE["causes"] + codes)
+    monkeypatch.setitem(HISTORIQUE, "erreurs", [{"erreur": c["indice"], "date_heure": "2015-11-15T06:00:00"} for c in codes])
+    ecran, _ = lancer(monkeypatch, None)
+    assert "Codes d&#x27;erreur 2 et 3 signalés ce matin à 6 h." in html(ecran)
 
 
 def test_cliquer_sur_une_machine_sans_alerte_montre_ses_mesures(monkeypatch):
@@ -74,7 +86,7 @@ def test_deux_pieces_commencent_par_l_ordre_des_controles(monkeypatch):
     ecran, _ = lancer(monkeypatch, None)
     assert not ecran.exception
     assert "Dans quel ordre" in html(ecran) and "<b>Arrêter</b> une seule fois." in html(ecran)
-    assert "le régulateur de pression et la courroie d&#x27;entraînement" in html(ecran)
+    assert "Machine 23 : 2 pièces à contrôler" in html(ecran)
 
 
 def test_api_en_panne_n_annonce_pas_zero_machine(monkeypatch):
@@ -101,7 +113,7 @@ def test_l_agent_attend_un_clic(monkeypatch):
 def test_le_bouton_affiche_la_reponse_et_sa_fiche(monkeypatch):
     ecran, _ = lancer(monkeypatch, httpx.Response(200, json={"reponse": "Arrêter la machine.", "fiches": ["P03"],
                                                           "a_suivre": ["P10"]}))
-    bouton(ecran, "Demander une explication sur la machine 23").click().run()
+    bouton(ecran, "Expliquer cette alerte").click().run()
     assert any("Arrêter la machine." in texte.value for texte in ecran.markdown)
     assert [e.label[:9] for e in ecran.expander[1:]] == ["Fiche P03", "Fiche P10"]
 
@@ -112,7 +124,7 @@ def test_le_bouton_affiche_la_reponse_et_sa_fiche(monkeypatch):
 ])
 def test_une_panne_de_l_agent_est_affichee(monkeypatch, reponse, attendu):
     ecran, _ = lancer(monkeypatch, reponse)
-    bouton(ecran, "Demander une explication sur la machine 23").click().run()
+    bouton(ecran, "Expliquer cette alerte").click().run()
     assert not ecran.exception
     assert attendu in [erreur.value for erreur in ecran.error]
 
