@@ -4,7 +4,7 @@
 
 ## Quand utiliser cette fiche
 
-- Une erreur est signalée, par exemple error4.
+- Un code d'erreur est signalé, par exemple le code d'erreur 4.
 - Toutes les mesures sont dans leur plage habituelle.
 - Aucune pièce n'est en alerte. Sinon, suivre la fiche de la pièce.
 

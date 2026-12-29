@@ -4,7 +4,7 @@
 
 ## Quand utiliser cette fiche
 
-- Au moins deux pièces de la même machine sont en alerte, par exemple comp1 et comp3.
+- Au moins deux pièces de la même machine sont en alerte, par exemple le bloc d'alimentation et le régulateur de pression.
 
 ## Que faire
 

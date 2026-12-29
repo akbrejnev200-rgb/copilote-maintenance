@@ -1,0 +1,19 @@
+# Présentation de l'interface, dans l'esprit d'une salle de contrôle.
+# L'orange est réservé aux alertes : tout le reste est gris, pour que l'œil aille au bon endroit.
+[theme]
+base = "dark"
+# Source Sans est fournie avec Streamlit : rien n'est chargé depuis Google.
+font = "sans-serif"
+baseFontSize = 17
+primaryColor = "#DEE5E7"
+backgroundColor = "#1B2225"
+secondaryBackgroundColor = "#273136"
+textColor = "#DEE5E7"
+borderColor = "#3A464B"
+baseRadius = "3px"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

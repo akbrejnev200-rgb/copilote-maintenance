@@ -1,0 +1,51 @@
+/* Complète le thème de .streamlit/config.toml. Les classes st-key-* viennent du paramètre key des conteneurs. */
+header[data-testid="stHeader"], [data-testid="stElementToolbar"] { display: none; }
+.block-container { max-width: 1480px; padding: 1.6rem 2.25rem 3rem; }
+
+/* Trois tailles seulement : titres, texte, discret. Le gras ne sert qu'aux titres et aux numéros en alerte. */
+h1.constat { font-size: 1.75rem; line-height: 1.2; font-weight: 600; margin: 0; padding: 0; text-wrap: balance; }
+h1.constat b { color: #FF7A4D; font-weight: 600; }
+.discret { color: #A3B1B6; font-size: 0.9rem; margin: 0; }
+.mention { padding-top: 1.5rem; }
+h2.titre { font-size: 1rem; font-weight: 600; margin: 0; padding: 0; }
+
+/* Le parc : 100 voyants, éteints sauf ceux à contrôler. L'orange de chaque alerte est ajouté par interface.py. */
+.st-key-parc { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.st-key-parc > div, .st-key-parc .stButton { width: 100% !important; }
+.st-key-parc button { width: 100%; min-height: 0; height: 41px; padding: 0; border: 0; background: #273136; color: #9AA9AF; }
+.st-key-parc button:hover { background: #35434A; color: #E8EDEE; }
+.st-key-parc button p { font-size: 0.9rem; }
+
+.st-key-file { gap: 0; border-top: 1px solid #3A464B; }
+.st-key-file > div, .st-key-file .stButton { width: 100% !important; }
+.st-key-file button { width: 100%; padding: 0.8rem 0.25rem; border: 0; border-bottom: 1px solid #3A464B; border-radius: 0; background: none; }
+.st-key-file button:hover { background: #273136; color: inherit; }
+.st-key-file button :is(div, span) { width: 100%; }
+.st-key-file button p { display: flex; gap: 0.9rem; align-items: baseline; text-align: left; font-size: 1rem; }
+.st-key-file button strong { color: #FF7A4D; font-weight: 600; min-width: 2.6rem; }
+.st-key-file button em { margin-left: auto; font-style: normal; color: #A3B1B6; white-space: nowrap; }
+
+.machine h2 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; margin: 0; padding: 0; text-wrap: balance; }
+.machine p, .constate { color: #C3CDD0; margin: 0.3rem 0 0; font-size: 1rem; }
+.piece { font-size: 1rem; font-weight: 600; margin: 0.6rem 0 0; padding: 0; }
+
+/* Une fiche ouverte reste au gabarit du reste de l'écran. */
+[class*="st-key-fiche-"] h2 { font-size: 1rem; font-weight: 600; padding: 0.6rem 0 0.3rem; }
+
+/* La procédure est fermée par défaut : son titre doit se voir, il annonce les consignes de sécurité. */
+.st-key-procedure details { border: 1px solid #7E8F96; background: #273136; }
+.st-key-procedure summary { padding: 0.9rem 1rem; }
+.st-key-procedure summary p { font-size: 1rem; font-weight: 600; }
+.etapes { padding-top: 0.5rem; }
+.etapes .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem 1.8rem; }
+.etapes h4 { font-size: 1rem; font-weight: 600; margin: 0 0 0.5rem; padding: 0; }
+.etapes p { font-size: 1rem; line-height: 1.5; color: #C3CDD0; margin: 0 0 0.45rem; }
+/* Streamlit affiche ici « Press Enter to submit form », en anglais et sans réglage pour le traduire. */
+.st-key-assistant [data-testid="InputInstructions"] { display: none; }
+.st-key-assistant { border-top: 1px solid #3A464B; padding-top: 1.1rem; }
+
+@media (max-width: 640px) {
+  .block-container { padding: 1rem 1rem 2rem; }
+  .st-key-parc { gap: 4px; }
+  h1.constat, .machine h2 { font-size: 1.5rem; }
+}

@@ -6,7 +6,7 @@ Repère les machines qui risquent de tomber en panne dans les 24 heures, expliqu
 
 ## État du projet
 
-Version 1 en construction. Les modèles sont entraînés et comparés, et chaque alerte est expliquée et un agent répond à partir des fiches ; l'application n'existe pas encore.
+Version 1 en construction. Les modèles sont entraînés et comparés, chaque alerte est expliquée et un agent répond à partir des fiches. L'application fonctionne en local ; elle n'est pas encore en ligne.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -16,7 +16,7 @@ Version 1 en construction. Les modèles sont entraînés et comparés, et chaque
 | 4 | Entraîner et comparer les modèles (XGBoost, PyTorch, MLflow) | Fait |
 | 5 | Expliquer les alertes (SHAP) | Fait |
 | 6 | Créer l'agent RAG (LangGraph, FAISS) | Fait |
-| 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | À faire |
+| 7 | Exposer l'API et l'interface (FastAPI, Streamlit) | Fait |
 | 8 | Mettre en ligne (Docker, Cloud Run) | À faire |
 
 ## Résultats
@@ -105,6 +105,24 @@ notepad .env
 ```
 
 La première question télécharge le modèle de recherche (environ 1,1 Go). Seuls les modèles gratuits d'OpenRouter sont acceptés.
+
+### Application
+
+L'application a besoin de la base, du modèle enregistré et, pour l'agent, de la clé (étapes ci-dessus). Lancer l'API dans un premier terminal :
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn src.api.main:app
+```
+
+Puis l'interface dans un second terminal. Elle s'ouvre dans le navigateur, à l'adresse http://localhost:8501 :
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app/interface.py
+```
+
+Pour arrêter, faire Ctrl+C dans chaque terminal. Les routes de l'API sont décrites sur http://127.0.0.1:8000/docs. L'écran montre les machines à contrôler, la mesure qui a fait monter l'alerte et la procédure, lue dans la fiche. L'assistant ne sert qu'aux questions et aux explications.
+
+Les matins proposés vont du 1er novembre au 31 décembre 2015, une période que le modèle n'a jamais vue. L'assistant met souvent moins d'une minute à répondre, parfois trois, car le modèle de langage est gratuit.
 
 Les constats sont dans [notebooks/01_exploration.ipynb](notebooks/01_exploration.ipynb).
 
