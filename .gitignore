@@ -17,3 +17,9 @@ mlflow.db
 
 # Modèle enregistré : se recrée avec python -m src.models.enregistrer
 /modeles/
+
+# Index de recherche des fiches : se recrée tout seul
+/index_fiches/
+
+# Réponses du modèle gardées en cache
+/cache_reponses/
