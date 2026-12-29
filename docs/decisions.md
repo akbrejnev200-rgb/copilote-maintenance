@@ -119,6 +119,6 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 ### 18. Expliquer chaque alerte avec SHAP
 
 - **Choix :** calculer les causes de chaque alerte avec SHAP, au lieu d'afficher seulement « machine 23 en danger ».
-- **Pourquoi :** l'alerte donne le risque de panne, la pression au-dessus de la plage habituelle, l'erreur signalée et le type de la machine. Avec ces éléments, un contrôleur sait déjà qu'il y a un problème.
+- **Pourquoi :** l'alerte donne le risque de panne, la mesure anormale (par exemple la pression), l'erreur signalée et parfois le type de la machine. Avec ces éléments, un contrôleur sait déjà qu'il y a un problème. Les causes sont calculées pour chaque alerte : ce n'est pas toujours la pression qui pose problème.
 - **Pourquoi SHAP :** il mesure, pour chaque alerte, combien chaque indice fait monter ou baisser le risque calculé. Ces contributions s'additionnent, donc la tension sur 3 heures et sur 24 heures peut être regroupée en une seule cause.
 - **Écarté :** l'importance globale des indices de XGBoost. Elle décrit le modèle en général, pas l'alerte d'une machine précise.
