@@ -5,6 +5,8 @@
 
 ## Quand utiliser cette fiche
 
+Utiliser cette fiche quand ces trois conditions sont réunies :
+
 - L'alerte désigne la courroie d'entraînement.
 - La vitesse de rotation moyenne est en dessous de la plage habituelle indiquée dans l'alerte.
 - Les codes d'erreur 2 et 3 ont été signalés dans les dernières 24 heures.

@@ -5,6 +5,8 @@
 
 ## Quand utiliser cette fiche
 
+Utiliser cette fiche quand ces trois conditions sont réunies :
+
 - L'alerte désigne le bloc d'alimentation.
 - La tension moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
 - Le code d'erreur 1 a été signalé dans les dernières 24 heures.
