@@ -182,3 +182,10 @@ Chaque entrée note un choix, sa raison et, si besoin, ce qui a été écarté o
 - **Choix :** si la question nomme une fiche (P03, p3, « fiche 3 », ou PO3 avec la lettre O), le code la lit directement. Sinon, FAISS cherche par le sens. Une fiche qui n'existe pas donne un refus.
 - **Pourquoi :** en testant « quand utiliser la fiche PO3 », j'ai obtenu un refus. P03 avait une ressemblance de 0,475, sous le seuil de 0,55 ; bien écrite, elle atteignait 0,60, de justesse. La recherche par le sens convient pour décrire un problème, pas pour retrouver un numéro.
 - **Limite :** quand une fiche est nommée, seule cette fiche est donnée à l'assistant, même si la question parle aussi d'un autre problème.
+
+### 27. L'alerte sur la pièce suffit pour ouvrir sa fiche
+
+- **Choix :** les fiches P01 à P04 s'utilisent dès que l'alerte désigne la pièce, ou quand la fiche P06 y renvoie. La mesure anormale et le code d'erreur confirment l'alerte, mais ne sont pas obligatoires.
+- **Pourquoi :** le problème peut être là sans que tous les signes soient réunis. Exiger les trois ferait passer à côté, et contredirait la fiche P06, prévue pour une mesure anormale sans code d'erreur.
+- **Mesuré :** à 6 h, sur les matins de novembre et décembre 2015, les 114 alertes ont toutes les deux signes. La règle sert donc aux cas que ces données simulées ne montrent pas.
+- **Écarté :** « le code d'erreur est souvent signalé », écrit d'abord dans les fiches. Dans ces alertes, il l'est presque toujours une seule fois.

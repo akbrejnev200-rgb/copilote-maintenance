@@ -5,11 +5,12 @@
 
 ## Quand utiliser cette fiche
 
-Utiliser cette fiche quand ces trois conditions sont réunies :
+Utiliser cette fiche dès que l'alerte désigne le régulateur de pression, ou quand la fiche P06 y renvoie.
 
-- L'alerte désigne le régulateur de pression.
-- La pression moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
-- Le code d'erreur 4 a été signalé dans les dernières 24 heures.
+Deux signes confirment l'alerte, sans être obligatoires :
+
+- la pression moyenne au-dessus de la plage habituelle indiquée dans l'alerte ;
+- le code d'erreur 4 signalé dans les dernières 24 heures.
 
 ## Machine en marche
 

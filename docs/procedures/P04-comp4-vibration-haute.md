@@ -5,11 +5,12 @@
 
 ## Quand utiliser cette fiche
 
-Utiliser cette fiche quand ces trois conditions sont réunies :
+Utiliser cette fiche dès que l'alerte désigne le roulement, ou quand la fiche P06 y renvoie.
 
-- L'alerte désigne le roulement.
-- La vibration moyenne est au-dessus de la plage habituelle indiquée dans l'alerte.
-- Le code d'erreur 5 a été signalé dans les dernières 24 heures.
+Deux signes confirment l'alerte, sans être obligatoires :
+
+- la vibration moyenne au-dessus de la plage habituelle indiquée dans l'alerte ;
+- le code d'erreur 5 signalé dans les dernières 24 heures.
 
 ## Machine en marche
 

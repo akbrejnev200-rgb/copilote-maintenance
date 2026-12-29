@@ -5,11 +5,12 @@
 
 ## Quand utiliser cette fiche
 
-Utiliser cette fiche quand ces trois conditions sont réunies :
+Utiliser cette fiche dès que l'alerte désigne la courroie d'entraînement, ou quand la fiche P06 y renvoie.
 
-- L'alerte désigne la courroie d'entraînement.
-- La vitesse de rotation moyenne est en dessous de la plage habituelle indiquée dans l'alerte.
-- Les codes d'erreur 2 et 3 ont été signalés dans les dernières 24 heures.
+Deux signes confirment l'alerte, sans être obligatoires :
+
+- la vitesse de rotation moyenne en dessous de la plage habituelle indiquée dans l'alerte ;
+- les codes d'erreur 2 et 3 signalés dans les dernières 24 heures.
 
 ## Machine en marche
 
