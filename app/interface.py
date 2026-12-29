@@ -179,7 +179,7 @@ def montrer_alerte(machine, historique, jour):
             if mesure:
                 courbe(mesure, 200 if plusieurs else 270)
                 st.html(f'<p class="discret">{escape(mesure["nom"])}, moyenne sur 24 h.'
-                        f'{escape(f" Autre élément pris en compte : {reste}.") if reste else ""}</p>')
+                        f'{f" Autre élément pris en compte&nbsp;: {escape(reste)}." if reste else ""}</p>')
 
     fiches = [f for f in (appeler("GET", f"/fiches/{numero}") for numero in machine["fiches"]) if f]
     if plusieurs and fiches:
